@@ -153,7 +153,7 @@ export function App() {
 
   const tabs: Array<{ id: StudioTab; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'twin3d', label: 'Simulasi 3D', Icon: Box },
-    { id: 'workbench', label: 'Workbench ESP32', Icon: CircuitBoard },
+    { id: 'workbench', label: 'Enclosure & ESP32', Icon: CircuitBoard },
     { id: 'nilm', label: 'Cara Kerja AI', Icon: Waves },
     { id: 'circuit', label: 'Skematik CAD', Icon: Cpu },
     { id: 'benchmarks', label: 'Hasil Uji', Icon: BarChart3 },

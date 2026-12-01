@@ -1,11 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Box,
   Camera,
+  Check,
+  CircuitBoard,
+  Download,
   Flame,
+  Layers,
+  Lock,
+  LockOpen,
   Pause,
   Play,
   ShieldAlert,
+  Tag,
   Terminal,
   UserCheck,
   UserMinus,
@@ -13,7 +21,8 @@ import {
 } from 'lucide-react';
 import type { OccupancyMode, TelemetryPacket, ThemeMode } from '../../types/telemetry';
 import type { WireGroup } from './HardwareBoards3D';
-import { WorkbenchScene3D, type BenchCameraPreset } from './WorkbenchScene3D';
+import type { EnclosureLidMode } from './EnclosureNode3D';
+import { WorkbenchScene3D, type BenchCameraPreset, type WorkbenchMode } from './WorkbenchScene3D';
 
 interface HardwareWorkbenchViewProps {
   telemetry: TelemetryPacket;
@@ -65,6 +74,21 @@ const WIRE_INFO: Record<WireGroup, { title: string; detail: string }> = {
   },
 };
 
+const LID_MODE_META: Record<EnclosureLidMode, { badge: string; desc: string }> = {
+  closed: {
+    badge: 'TUTUP RAPAT · IP54',
+    desc: 'Kondisi operasi tertutup rapat dengan gasket silikon IP54. Layar OLED live terbaca langsung melalui jendela akrilik anti-silau; klem CT 100A & lensa IR keluar dari sisi depan.',
+  },
+  hinged: {
+    badge: 'ENGSEL TERBUKA 106°',
+    desc: 'Engsel belakang terbuka penuh menampakkan sekat isolasi merah HV/LV, PZEM-004T v3, PSU HLK-PM01 + sekering kaca, relay optocoupler Songle, dan ESP32 di atas standoff kuningan M3.',
+  },
+  exploded: {
+    badge: 'EXPLODED CAD VIEW',
+    desc: 'Tutup terangkat vertikal dengan garis panduan baut M3 dan dinding ABS semi-transparan agar tata letak mekanis & kabel internal terbaca jelas dari segala sudut.',
+  },
+};
+
 export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
   telemetry,
   theme,
@@ -73,9 +97,16 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
   onUpdateScenario,
   onApplyPreset,
 }) => {
+  const [benchMode, setBenchMode] = useState<WorkbenchMode>('enclosure');
+  const [lidMode, setLidMode] = useState<EnclosureLidMode>('closed');
+  const [showCallouts, setShowCallouts] = useState(true);
   const [focusGroup, setFocusGroup] = useState<WireGroup>('all');
-  const [cameraPreset, setCameraPreset] = useState<BenchCameraPreset>('overview');
+  const [cameraPreset, setCameraPreset] = useState<BenchCameraPreset>('enc_iso');
   const [paused, setPaused] = useState(false);
+  const [savedPng, setSavedPng] = useState(false);
+
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+
   const [logicHistory, setLogicHistory] = useState<LogicSample[]>(() =>
     Array.from({ length: 42 }, () => ({ mmwave: 1, ir: 0, relay1: 1, relay2: 1 }))
   );
@@ -131,6 +162,15 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
     closed_loop.fsm_state === 'ACTUATING_IR' ||
     closed_loop.fsm_state === 'IR_RETRY';
 
+  const handleSwitchBenchMode = (mode: WorkbenchMode) => {
+    setBenchMode(mode);
+    setCameraPreset(mode === 'enclosure' ? 'enc_iso' : 'overview');
+  };
+
+  const handleToggleLid = useCallback(() => {
+    setLidMode((prev) => (prev === 'closed' ? 'hinged' : 'closed'));
+  }, []);
+
   const handleSelectGroup = (g: WireGroup) => {
     setFocusGroup(g);
     if (g === 'oled') setCameraPreset('esp_oled');
@@ -138,6 +178,27 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
     else if (g === 'mmwave' || g === 'ir') setCameraPreset('radar_ir');
     else if (g === 'relay') setCameraPreset('relay_mod');
     else setCameraPreset('overview');
+  };
+
+  const handleExportPng = () => {
+    const canvas = canvasElRef.current;
+    if (!canvas) return;
+    try {
+      const dataUrl = canvas.toDataURL('image/png', 1.0);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download =
+        benchMode === 'enclosure'
+          ? `Dokumentasi_1_Enclosure_NiloGuard_${lidMode}.png`
+          : `Dokumentasi_1_Workbench_NiloGuard.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setSavedPng(true);
+      window.setTimeout(() => setSavedPng(false), 2200);
+    } catch (err) {
+      console.error('Gagal mengekspor PNG 3D:', err);
+    }
   };
 
   const buildDigitalTrace = (getter: (s: LogicSample) => number, baseY: number, amp: number) => {
@@ -161,12 +222,13 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
   };
 
   const info = WIRE_INFO[focusGroup];
+  const lidMeta = LID_MODE_META[lidMode];
 
   return (
     <div className="h-full grid grid-cols-1 lg:grid-cols-[1fr_360px] min-h-0">
-      {/* LEFT: 3D PHOTOREALISTIC MAKER WORKBENCH */}
+      {/* LEFT: 3D INDUSTRIAL ENCLOSURE & PHOTOREALISTIC MAKER WORKBENCH */}
       <div className="h-full min-h-0 flex flex-col">
-        {/* Docked Top Toolbar: Wire Highlighting & Macro Camera Zoom */}
+        {/* Docked Top Toolbar: Mode Switch + Enclosure Lid Controls / Wire Highlighting + Camera + PNG Export */}
         <div
           className="shrink-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
           style={{
@@ -174,80 +236,181 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
             borderBottom: '1px solid var(--border-hairline)',
           }}
         >
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-[11px] font-bold mr-1" style={{ color: 'var(--ink-muted)' }}>
-              Sorot Kabel:
-            </span>
-            {(
-              [
-                { id: 'all', label: 'Semua' },
-                { id: 'pzem', label: 'PZEM + CT' },
-                { id: 'oled', label: 'OLED I2C' },
-                { id: 'mmwave', label: 'Radar 24GHz' },
-                { id: 'ir', label: 'Breadboard IR' },
-                { id: 'relay', label: 'Relay Songle' },
-              ] as Array<{ id: WireGroup; label: string }>
-            ).map((btn) => {
-              const active = focusGroup === btn.id;
-              return (
+          {/* Mode Switcher: Enclosure 3D vs Open Workbench */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center p-0.5 rounded-lg" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+              <button
+                type="button"
+                onClick={() => handleSwitchBenchMode('enclosure')}
+                className="px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1.5 cursor-pointer border-0 transition-colors"
+                style={{
+                  backgroundColor: benchMode === 'enclosure' ? 'var(--ink-primary)' : 'transparent',
+                  color: benchMode === 'enclosure' ? 'var(--bg-surface)' : 'var(--ink-secondary)',
+                }}
+              >
+                <Box className="w-3.5 h-3.5" />
+                Kotak Enclosure 3D
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchBenchMode('bench')}
+                className="px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1.5 cursor-pointer border-0 transition-colors"
+                style={{
+                  backgroundColor: benchMode === 'bench' ? 'var(--ink-primary)' : 'transparent',
+                  color: benchMode === 'bench' ? 'var(--bg-surface)' : 'var(--ink-secondary)',
+                }}
+              >
+                <CircuitBoard className="w-3.5 h-3.5" />
+                Meja Uji Terbuka
+              </button>
+            </div>
+
+            {/* Context Controls: Enclosure Open/Close/Exploded OR Wire Highlight */}
+            {benchMode === 'enclosure' ? (
+              <div className="flex flex-wrap items-center gap-1">
+                {(
+                  [
+                    { id: 'closed', label: 'Tertutup', Icon: Lock },
+                    { id: 'hinged', label: 'Buka Engsel', Icon: LockOpen },
+                    { id: 'exploded', label: 'Exploded CAD', Icon: Layers },
+                  ] as Array<{ id: EnclosureLidMode; label: string; Icon: React.ComponentType<{ className?: string }> }>
+                ).map(({ id, label, Icon }) => {
+                  const active = lidMode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setLidMode(id)}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer border-0 transition-colors"
+                      style={{
+                        backgroundColor: active ? 'var(--accent-cobalt)' : 'var(--bg-subtle)',
+                        color: active ? '#FFFFFF' : 'var(--ink-primary)',
+                      }}
+                    >
+                      <Icon className="w-3 h-3" />
+                      {label}
+                    </button>
+                  );
+                })}
                 <button
-                  key={btn.id}
                   type="button"
-                  onClick={() => handleSelectGroup(btn.id)}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border-0 transition-colors"
+                  onClick={() => setShowCallouts((v) => !v)}
+                  className="px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                   style={{
-                    backgroundColor: active ? 'var(--ink-primary)' : 'var(--bg-subtle)',
-                    color: active ? 'var(--bg-surface)' : 'var(--ink-secondary)',
+                    backgroundColor: showCallouts ? 'var(--bg-subtle)' : 'transparent',
+                    color: showCallouts ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                    border: '1px solid var(--border-hairline)',
                   }}
+                  title="Tampilkan atau sembunyikan label komponen saat kotak dibuka"
                 >
-                  {btn.label}
+                  <Tag className="w-3 h-3" />
+                  Label
                 </button>
-              );
-            })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: 'Semua' },
+                    { id: 'pzem', label: 'PZEM + CT' },
+                    { id: 'oled', label: 'OLED I2C' },
+                    { id: 'mmwave', label: 'Radar 24GHz' },
+                    { id: 'ir', label: 'Breadboard IR' },
+                    { id: 'relay', label: 'Relay Songle' },
+                  ] as Array<{ id: WireGroup; label: string }>
+                ).map((btn) => {
+                  const active = focusGroup === btn.id;
+                  return (
+                    <button
+                      key={btn.id}
+                      type="button"
+                      onClick={() => handleSelectGroup(btn.id)}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border-0 transition-colors"
+                      style={{
+                        backgroundColor: active ? 'var(--accent-cobalt)' : 'var(--bg-subtle)',
+                        color: active ? '#FFFFFF' : 'var(--ink-secondary)',
+                      }}
+                    >
+                      {btn.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-1 p-0.5 rounded-lg" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-            <Camera className="w-3.5 h-3.5 ml-1.5 mr-0.5" style={{ color: 'var(--ink-muted)' }} />
-            {(
-              [
-                { id: 'overview', label: 'Meja Penuh' },
-                { id: 'esp_oled', label: 'ESP32/OLED' },
-                { id: 'pzem_loads', label: 'PZEM/Beban' },
-                { id: 'radar_ir', label: 'Radar/IR' },
-                { id: 'relay_mod', label: 'Relay' },
-              ] as Array<{ id: BenchCameraPreset; label: string }>
-            ).map((cam) => {
-              const active = cameraPreset === cam.id;
-              return (
-                <button
-                  key={cam.id}
-                  type="button"
-                  onClick={() => setCameraPreset(cam.id)}
-                  className="px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer border-0 transition-colors"
-                  style={{
-                    backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
-                    color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
-                    boxShadow: active ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                  }}
-                >
-                  {cam.label}
-                </button>
-              );
-            })}
+          {/* Right: Camera Presets + 1-Click PNG Screenshot Export for Proposal */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 p-0.5 rounded-lg" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+              <Camera className="w-3.5 h-3.5 ml-1.5 mr-0.5" style={{ color: 'var(--ink-muted)' }} />
+              {(benchMode === 'enclosure'
+                ? ([
+                    { id: 'enc_iso', label: 'Isometrik' },
+                    { id: 'enc_top', label: 'Atas' },
+                    { id: 'enc_front', label: 'Depan' },
+                    { id: 'enc_inside', label: 'Interior' },
+                  ] as Array<{ id: BenchCameraPreset; label: string }>)
+                : ([
+                    { id: 'overview', label: 'Meja Penuh' },
+                    { id: 'esp_oled', label: 'ESP32/OLED' },
+                    { id: 'pzem_loads', label: 'PZEM/Beban' },
+                    { id: 'radar_ir', label: 'Radar/IR' },
+                    { id: 'relay_mod', label: 'Relay' },
+                  ] as Array<{ id: BenchCameraPreset; label: string }>)
+              ).map((cam) => {
+                const active = cameraPreset === cam.id;
+                return (
+                  <button
+                    key={cam.id}
+                    type="button"
+                    onClick={() => setCameraPreset(cam.id)}
+                    className="px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer border-0 transition-colors"
+                    style={{
+                      backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
+                      color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                      boxShadow: active ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                    }}
+                  >
+                    {cam.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleExportPng}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer border-0 transition-colors"
+              style={{
+                backgroundColor: savedPng ? '#0E7A56' : 'var(--accent-emerald)',
+                color: '#FFFFFF',
+              }}
+              title="Unduh tangkapan layar 3D beresolusi tinggi untuk Dokumentasi 1 proposal"
+            >
+              {savedPng ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+              {savedPng ? 'PNG Tersimpan!' : 'Simpan PNG'}
+            </button>
           </div>
         </div>
 
-        {/* 100% UNOBSTRUCTED 3D PHOTOREALISTIC HARDWARE BENCH */}
+        {/* 100% UNOBSTRUCTED 3D STAGE */}
         <div className="relative flex-1 min-h-[420px]">
           <WorkbenchScene3D
             telemetry={telemetry}
             theme={theme}
+            benchMode={benchMode}
+            lidMode={lidMode}
+            showCallouts={showCallouts}
             focusGroup={focusGroup}
             cameraPreset={cameraPreset}
             onSelectGroup={handleSelectGroup}
             onToggleAppliance={onToggleAppliance}
             onSetOccupancy={onSetOccupancy}
             onToggleIrBlock={() => onUpdateScenario({ ir_obstructed: !sensors.ir_obstructed })}
+            onToggleLid={handleToggleLid}
+            onCanvasReady={(el) => {
+              canvasElRef.current = el;
+            }}
           />
         </div>
 
@@ -298,7 +461,7 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
         </div>
       </div>
 
-      {/* RIGHT SIDEBAR: WIRE EXPLAINER + 4-CHANNEL LIVE LOGIC ANALYZER + SERIAL MONITOR */}
+      {/* RIGHT SIDEBAR: ENCLOSURE / HARDWARE INSPECTOR + 4-CHANNEL LOGIC ANALYZER + SERIAL MONITOR */}
       <aside
         className="h-full overflow-y-auto flex flex-col gap-4 p-4"
         style={{
@@ -306,20 +469,100 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
           borderLeft: '1px solid var(--border-hairline)',
         }}
       >
-        <div
-          className="p-3.5 rounded-xl"
-          style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-hairline)' }}
-        >
-          <div className="text-[10.5px] font-bold uppercase tracking-wide mb-1" style={{ color: 'var(--accent-cobalt)' }}>
-            Inspektor Hardware 3D
+        {benchMode === 'enclosure' ? (
+          <div
+            className="p-3.5 rounded-xl space-y-2.5"
+            style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-hairline)' }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold uppercase tracking-wide" style={{ color: 'var(--accent-emerald)' }}>
+                Desain Enclosure IP54 · Dok. 1
+              </span>
+              <span
+                className="font-mono-tech text-[9.5px] font-bold px-2 py-0.5 rounded-full"
+                style={{
+                  backgroundColor: lidMode === 'closed' ? 'var(--accent-emerald-soft)' : 'var(--accent-cobalt-soft)',
+                  color: lidMode === 'closed' ? 'var(--accent-emerald)' : 'var(--accent-cobalt)',
+                }}
+              >
+                {lidMeta.badge}
+              </span>
+            </div>
+
+            <div className="text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
+              Kotak Node NiloGuard NG-01 (Bisa Buka / Tutup)
+            </div>
+
+            <p className="text-[11.5px] m-0 leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+              {lidMeta.desc}
+            </p>
+
+            {/* Quick 2x3 Mechanical & Safety Spec Matrix */}
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              {[
+                { k: 'Dimensi', v: '180 × 135 × 68 mm' },
+                { k: 'Proteksi', v: 'ABS FR · IP54 Gasket' },
+                { k: 'Kompartemen', v: 'Sekat Isolasi HV / LV' },
+                { k: 'Gland Kabel', v: '3× PG9/PG11 + CT 100A' },
+                { k: 'Display', v: 'Jendela Akrilik OLED' },
+                { k: 'Sensor Depan', v: 'Radome 24GHz + IR Lens' },
+              ].map((spec) => (
+                <div
+                  key={spec.k}
+                  className="px-2 py-1.5 rounded-lg"
+                  style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-hairline)' }}
+                >
+                  <div className="text-[9.5px] font-semibold uppercase" style={{ color: 'var(--ink-muted)' }}>
+                    {spec.k}
+                  </div>
+                  <div className="text-[10.5px] font-bold" style={{ color: 'var(--ink-primary)' }}>
+                    {spec.v}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleToggleLid}
+                className="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer border-0"
+                style={{ backgroundColor: 'var(--ink-primary)', color: 'var(--bg-surface)' }}
+              >
+                {lidMode === 'closed' ? <LockOpen className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                {lidMode === 'closed' ? 'Buka Tutup Kotak' : 'Tutup Rapat Kotak'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLidMode('exploded')}
+                className="py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                style={{
+                  backgroundColor: lidMode === 'exploded' ? 'var(--accent-cobalt-soft)' : 'var(--bg-surface)',
+                  color: lidMode === 'exploded' ? 'var(--accent-cobalt)' : 'var(--ink-primary)',
+                  border: '1px solid var(--border-hairline)',
+                }}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                Exploded
+              </button>
+            </div>
           </div>
-          <div className="text-xs font-bold mb-1" style={{ color: 'var(--ink-primary)' }}>
-            {info.title}
+        ) : (
+          <div
+            className="p-3.5 rounded-xl"
+            style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-hairline)' }}
+          >
+            <div className="text-[10.5px] font-bold uppercase tracking-wide mb-1" style={{ color: 'var(--accent-cobalt)' }}>
+              Inspektor Hardware 3D
+            </div>
+            <div className="text-xs font-bold mb-1" style={{ color: 'var(--ink-primary)' }}>
+              {info.title}
+            </div>
+            <p className="text-[11.5px] m-0 leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+              {info.detail}
+            </p>
           </div>
-          <p className="text-[11.5px] m-0 leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-            {info.detail}
-          </p>
-        </div>
+        )}
 
         {/* LIVE 4-CHANNEL DIGITAL LOGIC ANALYZER */}
         <div
@@ -360,7 +603,7 @@ export const HardwareWorkbenchView: React.FC<HardwareWorkbenchViewProps> = ({
 
         {/* LIVE ESP32 SERIAL MONITOR (115200 BAUD) */}
         <div
-          className="flex-1 min-h-[200px] p-3.5 rounded-xl flex flex-col"
+          className="flex-1 min-h-[180px] p-3.5 rounded-xl flex flex-col"
           style={{ backgroundColor: '#12161D', border: '1px solid #262E3B', color: '#E2E8F0' }}
         >
           <div className="flex items-center justify-between mb-2">

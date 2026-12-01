@@ -406,3 +406,140 @@ export function drawLiveOledCanvas(
     );
   }
 }
+
+/** Crisp industrial faceplate silkscreen for the NiloGuard IP54 Enclosure lid (with transparent OLED window cutout). */
+export function createEnclosureLidTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 768;
+  const ctx = canvas.getContext('2d')!;
+
+  // Matte light industrial ABS grey (Schneider / Braun aesthetic)
+  ctx.fillStyle = '#E2E0D9';
+  ctx.fillRect(0, 0, 1024, 768);
+
+  // Subtle recessed border line
+  ctx.strokeStyle = '#B8B4AA';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(28, 28, 968, 712);
+
+  // Top-left Swiss Industrial Brand Block
+  ctx.fillStyle = '#181B20';
+  ctx.font = '700 42px sans-serif';
+  ctx.fillText('NILOGUARD', 64, 108);
+  ctx.fillStyle = '#0E7A56';
+  ctx.fillRect(64, 122, 132, 6);
+
+  ctx.fillStyle = '#4B525C';
+  ctx.font = '600 16px monospace';
+  ctx.fillText('MODEL NG-01 · CLOSED-LOOP AIoT NODE', 64, 154);
+  ctx.fillText('SINGLE-POINT NILM + 24GHz mmWAVE', 64, 178);
+
+  // HV Warning Stamp (Left HV Bay Side: X < 455px matches internal dielectric barrier wall at X = -0.26)
+  ctx.fillStyle = 'rgba(200, 45, 45, 0.06)';
+  ctx.fillRect(64, 226, 358, 168);
+  ctx.strokeStyle = '#C82D2D';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(64, 226, 358, 168);
+
+  ctx.fillStyle = '#C82D2D';
+  ctx.beginPath();
+  ctx.moveTo(108, 254);
+  ctx.lineTo(138, 308);
+  ctx.lineTo(78, 308);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 30px sans-serif';
+  ctx.fillText('!', 103, 301);
+
+  ctx.fillStyle = '#B91C1C';
+  ctx.font = '700 19px sans-serif';
+  ctx.fillText('AWAS TEGANGAN TINGGI', 154, 280);
+  ctx.fillStyle = '#3F4650';
+  ctx.font = '600 14.5px monospace';
+  ctx.fillText('AC 220V~ 50Hz · MAX 10A', 154, 308);
+  ctx.fillText('KOMPARTEMEN HV TERISOLASI', 154, 332);
+  ctx.fillText('PUTUS MCB SEBELUM DIBUKA', 154, 356);
+  ctx.fillStyle = '#991B1B';
+  ctx.font = '700 13px monospace';
+  ctx.fillText('Z1 LAMPU · Z2 STOP KONTAK', 154, 380);
+
+  // Cable Gland Index Labels along Front-Left HV Bottom Edge
+  ctx.fillStyle = '#2B313B';
+  ctx.font = '700 14px monospace';
+  ctx.fillText('▼ AC IN', 74, 646);
+  ctx.fillText('▼ AC OUT', 186, 646);
+  ctx.fillText('▼ CT 100A', 302, 646);
+
+  // Vertical Dielectric Barrier Graphic Line (Aligned exactly to internal red barrier wall at X = -0.26 -> x = 455px)
+  ctx.strokeStyle = '#9EA4AE';
+  ctx.setLineDash([10, 8]);
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(455, 204);
+  ctx.lineTo(455, 666);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Center-Right LV Digital Spec Badge (Fits cleanly between barrier 455px and OLED window 682px)
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '700 14px monospace';
+  ctx.fillText('KOMPARTEMEN LV', 476, 224);
+  ctx.fillStyle = '#0E7A56';
+  ctx.fillRect(476, 232, 86, 3);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 13px monospace';
+  ctx.fillText('MCU : ESP32-WROOM', 476, 260);
+  ctx.fillText('AI  : NILM 14-FITUR', 476, 284);
+  ctx.fillText('OPTO: PC817 5kVrms', 476, 308);
+  ctx.fillText('IP  : IP54 ABS FR', 476, 332);
+  ctx.fillText('DIM : 180×135×68mm', 476, 356);
+
+  // OLED Window Header (Placed directly above transparent OLED cutout at x: 682..980, y: 194..372)
+  ctx.fillStyle = '#0E7A56';
+  ctx.beginPath();
+  ctx.arc(690, 174, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '700 15px monospace';
+  ctx.fillText('OLED LIVE TELEMETRY', 706, 179);
+
+  // 24GHz mmWave RF-Transparent Radome Zone graphic (aligned over LD2410B in front-right)
+  ctx.fillStyle = 'rgba(35, 92, 215, 0.05)';
+  ctx.fillRect(592, 466, 384, 166);
+  ctx.strokeStyle = '#235CD7';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(592, 466, 384, 166);
+  ctx.fillStyle = '#1D4ED8';
+  ctx.font = '700 19px monospace';
+  ctx.fillText('24GHz mmWAVE RADOME', 616, 506);
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 14px monospace';
+  ctx.fillText('HLK-LD2410B · RF-TRANSPARENT', 616, 536);
+  ctx.fillText('JANGAN TUTUPI DENGAN LOGAM', 616, 562);
+  ctx.fillStyle = '#0E7A56';
+  ctx.font = '700 14px monospace';
+  ctx.fillText('STATUS: OPTO-ISOLATED · IP54', 616, 600);
+
+  // Front-Right IR & Status Indicator Pointers
+  ctx.fillStyle = '#2B313B';
+  ctx.font = '700 13.5px monospace';
+  ctx.fillText('▼ LED', 562, 660);
+  ctx.fillText('▼ IR 940nm', 668, 660);
+
+  // Bottom Technical Spec Line
+  ctx.fillStyle = '#5A626C';
+  ctx.font = '600 14.5px monospace';
+  ctx.fillText('BINUS ROBOTICS CUP 2026 · SUBTEMA 4 SMART GRID · SN: NG26-001', 64, 706);
+
+  // CRITICAL: Cut 100% transparent aperture over the physical acrylic OLED viewing window
+  // Exact UV projection of world cutout X∈[0.78, 2.14], Z∈[-0.86, -0.06] on 4.68×3.50 lid plane
+  ctx.clearRect(682, 194, 298, 178);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
