@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "author": "NiloGuard AIoT Team (BRC 2026)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 120, "left": 240, "attrs": {} },
+    { "type": "board-ssd1306", "id": "oled1", "top": -40, "left": 230, "attrs": { "i2cAddress": "0x3c" } },
+    { "type": "wokwi-potentiometer", "id": "pot_ac", "top": 60, "left": -40, "attrs": { "label": "AC 750W Sim" } },
+    { "type": "wokwi-potentiometer", "id": "pot_util", "top": 175, "left": -40, "attrs": { "label": "Utility 350W" } },
+    { "type": "wokwi-slide-switch", "id": "sw_mmwave", "top": 295, "left": -30, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btn_ir_block", "top": 370, "left": -25, "attrs": { "color": "red", "label": "IR Block" } },
+    { "type": "wokwi-relay-module", "id": "relay1", "top": 65, "left": 485, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "relay2", "top": 185, "left": 485, "attrs": {} },
+    { "type": "wokwi-led", "id": "led_ir", "top": 310, "left": 510, "attrs": { "color": "blue", "label": "IR 38kHz TX" } },
+    { "type": "wokwi-resistor", "id": "r_ir", "top": 365, "left": 450, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_fridge", "top": 310, "left": 600, "attrs": { "color": "green", "label": "Essential" } },
+    { "type": "wokwi-resistor", "id": "r_fridge", "top": 365, "left": 590, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_alert", "top": 400, "left": 510, "attrs": { "color": "red", "label": "Escalation" } },
+    { "type": "wokwi-resistor", "id": "r_alert", "top": 445, "left": 450, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "oled1:GND", "esp:GND.1", "black", [ "v-10", "h-60" ] ],
+    [ "oled1:VCC", "esp:3V3", "red", [ "v-18", "h-80" ] ],
+    [ "oled1:SCL", "esp:22", "green", [ "v0" ] ],
+    [ "oled1:SDA", "esp:21", "cyan", [ "v0" ] ],
+
+    [ "pot_ac:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_ac:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pot_ac:SIG", "esp:34", "orange", [ "v0" ] ],
+
+    [ "pot_util:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_util:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pot_util:SIG", "esp:35", "yellow", [ "v0" ] ],
+
+    [ "sw_mmwave:1", "esp:3V3", "red", [ "v0" ] ],
+    [ "sw_mmwave:2", "esp:27", "blue", [ "v0" ] ],
+    [ "sw_mmwave:3", "esp:GND.1", "black", [ "v0" ] ],
+
+    [ "btn_ir_block:1.r", "esp:4", "purple", [ "v0" ] ],
+    [ "btn_ir_block:2.r", "esp:GND.1", "black", [ "v0" ] ],
+
+    [ "relay1:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "relay1:IN", "esp:32", "orange", [ "v0" ] ],
+
+    [ "relay2:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay2:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "relay2:IN", "esp:33", "gold", [ "v0" ] ],
+
+    [ "esp:14", "r_ir:1", "blue", [ "v0" ] ],
+    [ "r_ir:2", "led_ir:A", "blue", [ "v0" ] ],
+    [ "led_ir:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "esp:2", "r_fridge:1", "green", [ "v0" ] ],
+    [ "r_fridge:2", "led_fridge:A", "green", [ "v0" ] ],
+    [ "led_fridge:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "esp:18", "r_alert:1", "red", [ "v0" ] ],
+    [ "r_alert:2", "led_alert:A", "red", [ "v0" ] ],
+    [ "led_alert:C", "esp:GND.2", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

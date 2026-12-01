@@ -1,0 +1,19 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / pnpm / Vite
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.log
