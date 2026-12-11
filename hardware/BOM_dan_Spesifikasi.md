@@ -23,27 +23,29 @@ Dokumen ini siap digunakan langsung sebagai bahan **BAB III (Rancangan Sistem)**
 
 ---
 
+> Panduan rakit, versi komponen dan library, serta urutan uji: Google Doc "NiloGuard: Panduan Perakitan Hardware Node ESP32". Versi 1 belum memakai cabang SCT-013/ZMPT101B/ADS1115 (ADS1115 maks. 860 SPS, tidak cukup untuk harmonik H9 = 450 Hz).
+
 ## 2. Tabel Pinout ESP32 DevKit V1 (Terverifikasi Bebas Konflik Strapping Pin)
 
 | Pin ESP32 | Fungsi | Modul Terhubung | Catatan Teknis |
 | :--- | :--- | :--- | :--- |
-| `GPIO16` (`RX2`) | UART2 RX | `PZEM-004T` TX | Level-shift 3.3V / resistor mod 1kΩ di PZEM |
+| `GPIO16` (`RX2`) | UART2 RX | `PZEM-004T` TX | Lewat level shifter BSS138 (PZEM 5V, ESP32 3.3V) |
 | `GPIO17` (`TX2`) | UART2 TX | `PZEM-004T` RX | Baudrate 9600 bps (Modbus-RTU) |
-| `GPIO21` (`SDA`) | I2C Data | `ADS1115` (`0x48`) & `OLED` (`0x3C`) | Pull-up 4.7kΩ ke 3.3V |
-| `GPIO22` (`SCL`) | I2C Clock | `ADS1115` (`0x48`) & `OLED` (`0x3C`) | Fast-mode 400 kHz |
+| `GPIO21` (`SDA`) | I2C Data | `OLED` (`0x3C`); `ADS1115` baru di tahap 2 | Pull-up sudah ada di modul OLED |
+| `GPIO22` (`SCL`) | I2C Clock | `OLED` (`0x3C`) | |
 | `GPIO25` (`RX1`) | UART1 RX | `HLK-LD2410B` TX | Baudrate 256000 bps (jarak & energi target) |
 | `GPIO26` (`TX1`) | UART1 TX | `HLK-LD2410B` RX | Konfigurasi sensitivitas gate jarak |
 | `GPIO27` | Digital Input | `HLK-LD2410B` OUT | Sinyal *hardware presence* latensi nol |
 | `GPIO14` | PWM 38 kHz | Base `2N2222A` (via `1kΩ`) | Drive IR LED 940 nm (~100 mA pulsa, jarak 6–8 m) |
 | `GPIO13` | Digital Input | `TSOP38238` OUT | Mode belajar remote AC ruangan |
-| `GPIO32` | Digital Output | Relay `IN1` (Zona Lampu) | Active-LOW; **bukan** jalur beban esensial |
-| `GPIO33` | Digital Output | Relay `IN2` (Zona Utility) | Active-LOW; **bukan** jalur beban esensial |
-| `GPIO4` | Input Pull-Up | Pushbutton Kalibrasi | Menjalankan mode *10-Second Fast Calibration* |
+| `GPIO32` | Digital Output | Relay `IN1` (Zona Lampu) | Active-LOW, beban di kontak NC (ESP32 mati = lampu tetap menyala) |
+| `GPIO33` | Digital Output | Relay `IN2` (Zona Utility) | Active-LOW, beban di kontak NC |
+| `GPIO4` | Input Pull-Up | Pushbutton | Tekan singkat: uji kirim IR OFF. Tahan 2 detik: belajar kode IR dari remote AC |
 
 ---
 
 ## 3. Standar Keselamatan Listrik AC 220V
-1. **Isolasi Galvanik Penuh:** Lepaskan jumper `JD-VCC` pada modul relay dan suplai `JD-VCC` dari rel 5V terpisah sehingga tidak ada sambungan ground langsung antara koil/kontak 220VAC dengan pin ESP32.
+1. **Isolasi Kontak Relay:** Isolasi antara kontak 220VAC dan sisi ESP32 diberikan oleh relay itu sendiri (koil vs kontak) dan PSU HLK yang terisolasi. Jumper `JD-VCC` tetap terpasang; lepas hanya jika relay tidak mau lepas dengan sinyal 3,3V (VCC ke 3V3, JD-VCC ke 5V).
 2. **Proteksi Arus Lebih & Surja:** Pasang **Sekering 1A (Slow-Blow)** secara seri pada masukan Fasa (`L`) menuju `HLK-PM01` serta **Varistor MOV 10D471K** paralel antara `L` dan `N` untuk meredam lonjakan tegangan PLN.
 3. **Jalur Esensial Bypass:** Kulkas/router laboratorium dihubungkan langsung dari MCB utama (*bypass* relay) sehingga tidak mungkin terputus secara tidak sengaja oleh otomasi.
 4. **Pemasangan Non-Invasif CT Clamp:** Klem `PZEM-004T` dan `SCT-013` dijepitkan hanya pada **satu konduktor Fasa (`L`)** (jangan menjepit kabel Fasa + Netral bersamaan karena medan magnet akan saling meniadakan).
