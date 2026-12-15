@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasbor NiloGuard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F2F7;--card:#FFFFFF;--ink:#1C1C1E;--muted:#6E6E73;--line:#EFEFF4;--track:#E5E5EA;--accent:#1967D2;--accent-tint:#E8F0FE;--warn:#A65400;--warn-tint:#FFF4E5;--online:#34C759;--idle:#C7C7CC;
+--shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 28px rgba(0,0,0,0.06)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid rgba(25,103,210,0.45);outline-offset:2px}
+
+.page{min-height:100vh;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:24px}
+
+/* sidebar */
+.side{flex:0 1 240px;min-width:220px;border-radius:24px;background:var(--card);box-shadow:var(--shadow);padding:20px 12px;display:flex;flex-direction:column;gap:24px}
+@media (min-width:1000px){.side{position:sticky;top:24px}}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-size:17px;font-weight:700;letter-spacing:-0.01em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:500;color:var(--ink)}
+.nav a:hover{background:#F7F7FA}
+.nav a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:600}
+.nav .badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--bg);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.devices{border-top:1px solid var(--line);padding:16px 8px 0;display:flex;flex-direction:column;gap:12px}
+.devices .head{font-size:12px;font-weight:600;color:var(--muted)}
+.devices .row{display:flex;justify-content:space-between;font-size:13px}
+.devices .val{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.dot.on{background:var(--accent)}.dot.hollow{border:2px solid var(--accent)}.dot.idle{background:var(--idle)}
+.dot.warn{background:var(--warn)}.dot.live{background:var(--online)}
+
+/* main */
+.main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:4px 4px 0}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-0.02em}
+h2{margin:0;font-size:17px;font-weight:600}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.room-select{min-height:44px;padding:0 40px 0 16px;border-radius:12px;border:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231C1C1E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;box-shadow:var(--shadow);font:600 14px Inter,system-ui,sans-serif;color:var(--ink);appearance:none;cursor:pointer}
+
+.banner{display:none;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:var(--warn-tint);color:var(--warn);font-size:14px;font-weight:500}
+.banner.show{display:flex}
+
+.hero{display:flex;flex-wrap:wrap;gap:32px;align-items:center;padding:28px}
+.hero .left{flex:1 1 300px;display:flex;flex-direction:column;gap:18px}
+.label{font-size:13px;font-weight:500;color:var(--muted)}
+.big{font-size:34px;font-weight:700;letter-spacing:-0.02em;margin-top:4px}
+.facts{display:flex;gap:32px}
+.facts .k{font-size:12px;color:var(--muted)}.facts .v{font-size:16px;font-weight:600;margin-top:2px}
+.hero .right{flex:2 1 420px;display:flex;flex-direction:column;gap:16px}
+.stage-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stage{font-size:14px;font-weight:600}
+.stepper{position:relative}
+.stepper .rail{position:absolute;top:15px;left:12.5%;right:12.5%;height:2px;background:var(--track)}
+.stepper ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stepper li{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted)}
+.stepper .c{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#fff;color:var(--muted);border:2px solid #D1D1D6;transition:background .3s,border-color .3s}
+.stepper li.done .c{background:var(--accent-tint);border-color:var(--accent-tint);color:var(--accent)}
+.stepper li.act{color:var(--ink);font-weight:600}
+.stepper li.act .c{background:var(--accent);border-color:var(--accent);color:#fff}
+.stepper.warn li.act .c{background:var(--warn);border-color:var(--warn)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.stat{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.stat .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;margin-top:8px}
+.stat .f{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.row2{display:flex;flex-wrap:wrap;gap:24px;align-items:stretch}
+.wide{flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.narrow{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+.chart{position:relative;height:260px}
+.chart .yl{position:absolute;left:0;font-size:11px;color:var(--muted)}
+.chart svg{position:absolute;left:44px;top:0;width:calc(100% - 44px);height:260px;overflow:visible}
+.chart .mark{position:absolute;top:0;font-size:11px;font-weight:600;color:#3A3A3C;transform:translateX(-100%);padding-right:6px;white-space:nowrap}
+.xl{display:flex;justify-content:space-between;margin-left:44px;font-size:11px;color:var(--muted)}
+
+.verify{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:112px;height:112px;flex:none}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct{font-size:24px;font-weight:700}
+.kv{display:flex;flex-direction:column}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.kv div span:first-child{color:var(--muted)}.kv div span:last-child{font-weight:500;text-align:right}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:32px 12px}
+.empty b{font-size:15px;font-weight:600}.empty span{font-size:13px;color:var(--muted);max-width:260px;line-height:1.45}
+
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:520px}
+.t th,.t td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-weight:400}
+.t thead th{font-size:12px;font-weight:500;color:var(--muted);padding-top:0;padding-bottom:10px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.t .name{font-weight:600}.t .hint{font-size:12px;color:var(--muted);margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:8px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar .tr{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.bar .fl{height:4px;border-radius:2px;background:#AEAEB2;transition:width .4s}
+.bar.hi .fl{background:var(--warn)}.bar.hi .lv{color:var(--warn);font-weight:600}
+.bar .lv{font-size:13px;color:var(--muted);min-width:44px}
+.scroll{overflow-x:auto}
+
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;min-height:56px}
+.ctl + .ctl{border-top:1px solid var(--line)}
+.ctl .n{font-size:14px;font-weight:600}.ctl .h{font-size:12px;color:var(--muted);margin-top:2px}
+.switch{flex:none;min-height:44px;padding:0;border:none;background:transparent;cursor:pointer;display:flex;align-items:center}
+.switch .trk{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;justify-content:flex-start;background:var(--track);transition:background .2s}
+.switch .knob{width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.switch[aria-pressed="true"] .trk{background:var(--accent);justify-content:flex-end}
+.switch:disabled{cursor:progress;opacity:.55}
+.btn{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:none;background:var(--bg);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.btn:hover{background:#E8E8ED}.btn:disabled{cursor:progress;opacity:.55}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+
+.alert{display:flex;gap:14px;padding:16px;border-radius:16px;background:#F7F7FA}
+.alert .ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--warn-tint);display:flex;align-items:center;justify-content:center}
+.alert .tt{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.alert .tt span:last-child{font-size:12px;font-weight:400;color:var(--muted);flex:none}
+.alert .msg{font-size:13px;line-height:1.45;color:var(--muted);margin-top:4px}
+.none{font-size:14px;color:var(--muted);padding:8px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:999px){
+  .side{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px}
+  .nav{flex-direction:row;flex-wrap:wrap}
+  .devices{border-top:none;padding:0 8px;flex-direction:row;flex-wrap:wrap;gap:8px 20px}
+  .devices .head{display:none}
+  .devices .row{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<aside class="side" aria-label="Navigasi">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1967D2"/><polyline points="7,17 11,17 14,10 18,23 21,15 25,15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    NiloGuard
+  </div>
+  <nav class="nav" aria-label="Menu utama">
+    <a href="#ringkasan" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Ringkasan</a>
+    <a href="#daya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Daya</a>
+    <a href="#alat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Alat dan kendali</a>
+    <a href="#aktivitas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Log aksi</a>
+    <a href="#peringatan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Peringatan<span class="badge num" id="navAlerts">0</span></a>
+  </nav>
+  <div class="devices">
+    <div class="head">Perangkat</div>
+    <div class="row"><span>Node ESP32</span><span class="val"><span class="dot idle" id="nodeDot"></span><span id="nodeTxt">Menunggu</span></span></div>
+    <div class="row"><span>Gateway</span><span class="val"><span class="dot idle" id="gwDot"></span><span id="gwTxt">Menghubungkan</span></span></div>
+    <div class="row"><span>Mode</span><span class="val" id="modeTxt">–</span></div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="top" id="ringkasan">
+    <div>
+      <h1>Ringkasan</h1>
+      <p class="sub" id="dateTxt" style="font-size:14px">–</p>
+    </div>
+    <select class="room-select" id="roomSel" aria-label="Pilih ruangan"></select>
+  </header>
+
+  <div class="banner" id="banner" role="status">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
+    <span id="bannerTxt"></span>
+  </div>
+
+  <section class="card hero" aria-label="Status ruangan">
+    <div class="left">
+      <div>
+        <div class="label">Status ruangan</div>
+        <div class="big" id="presTitle">–</div>
+        <div class="sub" style="font-size:14px" id="presSub">Menunggu data dari node</div>
+      </div>
+      <div class="facts">
+        <div><div class="k">Waktu tunggu</div><div class="v num" id="waitTxt">–</div></div>
+        <div><div class="k">Radar</div><div class="v" id="radarTxt">–</div></div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="stage-row"><span class="label">Siklus otomatis</span><span class="stage" id="stageTxt">–</span></div>
+      <div class="stepper" id="stepper">
+        <div class="rail"></div>
+        <ol>
+          <li><span class="c">1</span>Sense</li>
+          <li><span class="c">2</span>Think</li>
+          <li><span class="c">3</span>Act</li>
+          <li><span class="c">4</span>Verify</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Daya sekarang</div><div class="v num" id="powerTxt">–</div><div class="f" id="powerFoot">&nbsp;</div></div>
+    <div class="stat"><div class="label">Energi dihemat</div><div class="v num" id="savedTxt">–</div><div class="f num" id="savedFoot">&nbsp;</div></div>
+    <div class="stat"><div class="label">Aksi berhasil</div><div class="v num" id="okTxt">–</div><div class="f">Terverifikasi lewat daya</div></div>
+    <div class="stat"><div class="label">Peringatan</div><div class="v num" id="alertTxt">–</div><div class="f" id="alertFoot">&nbsp;</div></div>
+  </div>
+
+  <div class="row2">
+    <section class="card wide" id="daya">
+      <div class="card-head">
+        <div><h2>Daya ruangan</h2><p class="sub">15 menit terakhir</p></div>
+        <div class="legend">
+          <span><span style="width:14px;height:3px;border-radius:2px;background:var(--accent)"></span>Daya</span>
+          <span id="legendThr" hidden><span style="width:14px;border-top:2px dashed #8E8E93"></span>Ambang lolos</span>
+        </div>
+      </div>
+      <div class="chart" id="chart">
+        <span class="yl num" style="top:19px" id="yMax">1.000</span>
+        <span class="yl num" style="top:129px" id="yMid">500</span>
+        <span class="yl num" style="top:239px">0</span>
+        <svg viewBox="0 0 600 220" preserveAspectRatio="none" aria-label="Grafik daya ruangan 15 menit terakhir" role="img">
+          <line x1="0" y1="22" x2="600" y2="22" stroke="#F2F2F7" vector-effect="non-scaling-stroke"/>
+          <line x1="0" y1="115" x2="600" y2="115" stroke="#F2F2F7" vector-effect="non-scaling-stroke"/>
+          <line x1="0" y1="208" x2="600" y2="208" stroke="#E5E5EA" vector-effect="non-scaling-stroke"/>
+          <polygon id="area" fill="#E8F0FE" points=""/>
+          <polyline id="line" fill="none" stroke="#1967D2" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points=""/>
+          <g id="marks"></g>
+          <line id="thr" x1="0" x2="600" y1="0" y2="0" stroke="#8E8E93" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" visibility="hidden"/>
+        </svg>
+        <span class="mark num" id="markLbl" hidden></span>
+      </div>
+      <div class="xl num" id="xLabels"><span>–</span><span></span><span></span><span>Sekarang</span></div>
+    </section>
+
+    <section class="card narrow" aria-labelledby="vh">
+      <div><h2 id="vh">Verifikasi aksi</h2><p class="sub">Apakah daya benar-benar turun</p></div>
+      <div id="vBusy" hidden>
+        <div class="verify">
+          <div class="ring">
+            <svg width="112" height="112" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#EFEFF4" stroke-width="10"/>
+              <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#1967D2" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .5s"/>
+              <circle cx="12.4" cy="75.5" r="4" fill="#1C1C1E"/>
+            </svg>
+            <div class="mid"><span class="pct num" id="ringPct">0%</span><span style="font-size:11px;color:var(--muted)">dari harapan</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:15px;font-weight:600" id="vLabel">–</div>
+            <div style="font-size:13px;color:var(--muted)">Lolos di 70%</div>
+          </div>
+        </div>
+        <div class="kv" style="margin-top:18px">
+          <div><span>Perintah</span><span id="vCmd">–</span></div>
+          <div><span>Waktu</span><span class="num" id="vTime">–</span></div>
+          <div><span>Percobaan</span><span id="vTry">–</span></div>
+          <div><span>Sudah turun</span><span class="num" id="vDrop">–</span></div>
+        </div>
+      </div>
+      <div class="empty" id="vIdle">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+        <b>Tidak ada perintah aktif</b>
+        <span id="vIdleTxt">Menunggu data dari node.</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="row2" id="alat">
+    <section class="card wide">
+      <div><h2>Alat terdeteksi</h2><p class="sub">Dikenali AI dari satu sensor daya</p></div>
+      <div class="scroll">
+        <table class="t">
+          <thead><tr><th scope="col" style="width:36%">Alat</th><th scope="col" style="width:24%">Status</th><th scope="col" style="width:16%">Daya</th><th scope="col" style="width:24%">Anomali</th></tr></thead>
+          <tbody id="appRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card narrow" style="gap:8px">
+      <div style="margin-bottom:8px"><h2>Kendali beban</h2><p class="sub">Kontrol manual, tetap diverifikasi lewat daya</p></div>
+      <div class="ctl"><div><div class="n">Zona lampu</div><div class="h" id="h1">Relay 1</div></div>
+        <button type="button" class="switch" id="sw1" aria-label="Zona lampu" aria-pressed="false"><span class="trk"><span class="knob"></span></span></button></div>
+      <div class="ctl"><div><div class="n">Stop kontak</div><div class="h" id="h2">Relay 2</div></div>
+        <button type="button" class="switch" id="sw2" aria-label="Stop kontak" aria-pressed="false"><span class="trk"><span class="knob"></span></span></button></div>
+      <div class="ctl"><div><div class="n" id="acName">AC</div><div class="h" id="h3">Inframerah</div></div>
+        <button type="button" class="btn" id="acBtn">Matikan</button></div>
+      <div class="ctl" id="essRow"></div>
+    </section>
+  </div>
+
+  <div class="row2">
+    <section class="card wide" id="aktivitas">
+      <h2>Aktivitas terbaru</h2>
+      <div class="scroll">
+        <table class="t">
+          <thead><tr><th scope="col" style="width:16%">Waktu</th><th scope="col" style="width:38%">Perintah</th><th scope="col" style="width:16%">Turun</th><th scope="col" style="width:30%">Hasil</th></tr></thead>
+          <tbody id="actRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card narrow" id="peringatan" style="gap:12px">
+      <h2 style="margin-bottom:6px">Peringatan</h2>
+      <div id="alertList" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const CFG = Object.assign({ ws: null, token: "", ruang: null }, window.NG_CONFIG || {});
+  const wsUrl = CFG.ws || ("ws://" + (location.hostname || "localhost") + ":8770");
+  const $ = (id) => document.getElementById(id);
+  const nf0 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const C = 314.16;
+  let ws, state = null, room = CFG.ruang, lastMsg = 0, sentAt = {};
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hhmm = (t) => new Date(t * 1000).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
+  const mmss = (s) => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+  const meters = (cm) => (cm / 100).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m";
+  const dot = (cls, text) => `<span class="status"><span class="dot ${cls}"></span>${esc(text)}</span>`;
+
+  function toast(msg) {
+    const el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function connect() {
+    try { ws = new WebSocket(wsUrl); } catch (e) { setTimeout(connect, 2000); return; }
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "error") { toast(m.message); return; }
+      if (m.type !== "state") return;
+      state = m; lastMsg = Date.now();
+      const names = Object.keys(m.rooms);
+      if (!room || !m.rooms[room]) room = names[0] || null;
+      fillRooms(names);
+      render();
+    };
+    ws.onclose = () => { setTimeout(connect, 2000); };
+  }
+
+  function send(cmd) {
+    if (!ws || ws.readyState !== 1) { toast("Gateway tidak terhubung"); return false; }
+    ws.send(JSON.stringify(Object.assign({ type: "cmd", ruang: room, token: CFG.token }, cmd)));
+    return true;
+  }
+
+  function fillRooms(names) {
+    const sel = $("roomSel");
+    const have = Array.from(sel.options).map((o) => o.value).join("|");
+    if (have === names.join("|")) return;
+    sel.innerHTML = names.map((n) => `<option value="${esc(n)}">${esc(label(n))}</option>`).join("");
+    sel.value = room;
+  }
+  const label = (n) => n.replace(/^([a-z]+)(\d+)$/i, (_, a, b) => a[0].toUpperCase() + a.slice(1) + " " + b);
+  $("roomSel").addEventListener("change", (e) => { room = e.target.value; render(); });
+
+  // ---------- connection watchdog ----------
+  setInterval(() => {
+    const stale = !lastMsg || Date.now() - lastMsg > 5000;
+    $("gwDot").className = "dot " + (stale ? "idle" : "live");
+    $("gwTxt").textContent = stale ? (lastMsg ? "Terputus" : "Menghubungkan") : "Aktif";
+    const b = $("banner");
+    if (stale && lastMsg) { b.classList.add("show"); $("bannerTxt").textContent = "Gateway tidak mengirim data sejak " + new Date(lastMsg).toLocaleTimeString("id-ID") + ". Node tetap bekerja sendiri dalam mode cadangan."; }
+    else if (!state || !room || state.rooms[room]?.node !== "offline") b.classList.remove("show");
+  }, 1000);
+
+  // ---------- text helpers ----------
+  const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);  // "Matikan AC" -> "matikan AC"
+  const shortName = (a) => (a || "").replace(/ Split.*$/, "").replace(/ lab$/, "").replace(/ zona \d$/, "");
+  function cmdText(cmd, args, appliance) {
+    if (cmd === "ir") return "Matikan " + (shortName(appliance) || "AC");
+    if (cmd === "relay") {
+      const what = args.ch === 1 ? "zona lampu" : "stop kontak";
+      return (args.on ? "Nyalakan " : "Putus ") + what;
+    }
+    return cmd;
+  }
+  function pathText(a) {
+    if (a.path === "ir") return "Inframerah";
+    if (a.path === "relay1") return "Relay 1";
+    if (a.path === "relay2") return "Relay 2";
+    return a.essential ? "Esensial, tanpa relay" : "Tanpa kendali";
+  }
+  function alertTitle(a, r) {
+    const m = a.message || "";
+    if (a.kind === "anomali") { const n = (m.match(/^Daya (.+?) tidak wajar/) || [])[1]; return "Daya " + shortName(n || "alat") + " tidak wajar"; }
+    if (a.kind === "aksi") return /^IR/.test(m) ? "AC gagal dimatikan" : "Perintah gagal";
+    if (a.kind === "node") return "Node terputus";
+    if (a.kind === "fallback") return "Node mode cadangan";
+    if (a.kind === "ack") return "Node menolak perintah";
+    return "Data tidak valid";
+  }
+  function alertBody(a) {
+    const m = a.message || "";
+    if (a.kind === "anomali") {
+      const x = m.match(/: (\d+) W \(biasanya (\d+) W\)/);
+      if (x) { const pct = Math.round((+x[1] / +x[2] - 1) * 100); return `${pct}% di atas biasanya (${x[1]} W). Periksa filter atau kompresor.`; }
+    }
+    if (a.kind === "aksi") return /^IR/.test(m) ? "Daya tidak turun setelah 3 kali kirim. Cek apakah LED IR terhalang." : m;
+    if (a.kind === "node") return "Tidak ada kabar dari ESP32. Cek daya dan Wi-Fi node.";
+    return m;
+  }
+  const alertIcon = (kind) => kind === "anomali"
+    ? '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+    : '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/>';
+
+  // ---------- render ----------
+  function render() {
+    if (!state || !room || !state.rooms[room]) return;
+    const r = state.rooms[room], now = state.now, p = r.pending;
+    const d = new Date(now * 1000);
+    $("dateTxt").textContent = d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+    // devices
+    const online = r.node === "online";
+    $("nodeDot").className = "dot " + (online ? "live" : "idle");
+    $("nodeTxt").textContent = online ? "Online" : (r.node === "offline" ? "Offline" : "Menunggu");
+    $("modeTxt").textContent = r.mode === "fallback" ? "Cadangan" : (r.mode ? "Normal" : "–");
+    if (r.node === "offline") { $("banner").classList.add("show"); $("bannerTxt").textContent = "Node ESP32 terputus. Data dan perintah ke ruangan ini berhenti sampai node tersambung lagi."; }
+
+    // presence
+    const rd = r.radar || {};
+    let title, sub, wait, radar;
+    if (r.occupied === null || r.occupied === undefined) { title = "Radar tidak terbaca"; sub = "Tidak ada aksi selama status orang tidak diketahui"; radar = "Gangguan"; wait = "Ditahan"; }
+    else if (r.occupied) {
+      title = "Ada orang";
+      sub = rd.state === 2 ? "Duduk diam, terdeteksi radar" : "Bergerak, terdeteksi radar";
+      radar = rd.state === 2 ? "Diam, " + meters(rd.sta_cm || 0) : "Bergerak, " + meters(rd.mov_cm || 0);
+      wait = "Direset";
+    } else {
+      title = "Ruang kosong";
+      sub = r.empty_since ? "Tidak ada orang sejak " + hhmm(r.empty_since) : "Tidak ada orang";
+      radar = "Tidak ada target";
+      wait = r.acted ? "Selesai" : mmss(Math.min(now - (r.empty_since || now), state.wait_s)) + " / " + mmss(state.wait_s);
+    }
+    $("presTitle").textContent = title; $("presSub").textContent = sub; $("waitTxt").textContent = wait; $("radarTxt").textContent = radar;
+
+    // stepper
+    let active = 0, warn = false, stage;
+    if (p) {
+      active = p.acked ? 3 : 2; warn = p.try > 1;
+      const what = lc1(cmdText(p.cmd, p.args, p.appliance));
+      stage = warn ? "Mengirim ulang: " + what : p.acked ? "Memverifikasi: " + what : "Mengirim perintah: " + what;
+    } else if (r.occupied === false && !r.acted) { active = 1; stage = "Menunggu ruang kosong " + Math.round(state.wait_s / 60) + " menit"; }
+    else if (r.occupied === false && r.acted) { active = 4; stage = "Beban non-esensial sudah dimatikan"; }
+    else stage = "Memantau, tanpa aksi";
+    $("stageTxt").textContent = stage; $("stageTxt").style.color = warn ? "var(--warn)" : "var(--ink)";
+    $("stepper").classList.toggle("warn", warn);
+    $("stepper").querySelectorAll("li").forEach((li, i) => {
+      li.className = i < active ? "done" : i === active ? "act" : "";
+      li.querySelector(".c").textContent = i < active ? "✓" : String(i + 1);
+    });
+
+    // stats
+    const on = r.appliances.filter((a) => a.status === "on" || a.status === "turning_off");
+    $("powerTxt").textContent = r.power_w == null ? "–" : nf0.format(r.power_w) + " W";
+    $("powerFoot").textContent = p && p.expect_w >= 20 ? "Turun dari " + nf0.format(r.power_w + p.drop_w) + " W"
+      : on.length ? on.map((a) => shortName(a.name)).join(", ") : "Tidak ada alat terdeteksi";
+    const kwh = r.saved_wh / 1000;
+    $("savedTxt").textContent = kwh >= 1 ? nf2.format(kwh) + " kWh" : nf0.format(r.saved_wh) + " Wh";
+    $("savedFoot").textContent = "Sekitar Rp" + nf0.format(r.saved_rp);
+    $("okTxt").textContent = r.actions_total ? r.actions_ok + " dari " + r.actions_total : "Belum ada";
+    $("alertTxt").textContent = nf0.format(r.alerts_total);
+    $("alertFoot").textContent = r.alerts_total ? "Perlu dicek pengelola" : "Semua normal";
+    $("navAlerts").textContent = r.alerts_total;
+
+    renderChart(r, now, p);
+    renderVerify(r, now, p);
+    renderAppliances(r);
+    renderControls(r, p);
+    renderActions(r);
+    renderAlerts(r);
+  }
+
+  function renderChart(r, now, p) {
+    const W = 600, top = 22, bot = 208, span = 900, t0 = now - span;
+    const h = r.history.filter((x) => x[0] >= t0);
+    const maxP = Math.max(1000, ...h.map((x) => x[1]), p ? r.power_w + p.drop_w : 0);
+    const ymax = Math.ceil(maxP / 500) * 500;
+    const y = (v) => bot - (v / ymax) * (bot - top);
+    const x = (t) => ((t - t0) / span) * W;
+    $("yMax").textContent = nf0.format(ymax); $("yMid").textContent = nf0.format(ymax / 2);
+    const pts = h.map((q) => x(q[0]).toFixed(1) + "," + y(q[1]).toFixed(1)).join(" ");
+    $("line").setAttribute("points", pts);
+    $("area").setAttribute("points", h.length ? pts + ` ${x(h[h.length - 1][0]).toFixed(1)},${bot} ${x(h[0][0]).toFixed(1)},${bot}` : "");
+    const thr = $("thr");
+    if (p && p.expect_w >= 20) {
+      const v = r.power_w + p.drop_w - 0.7 * p.expect_w;
+      thr.setAttribute("y1", y(v)); thr.setAttribute("y2", y(v)); thr.setAttribute("visibility", "visible"); $("legendThr").hidden = false;
+    } else { thr.setAttribute("visibility", "hidden"); $("legendThr").hidden = true; }
+    const acts = r.actions.filter((a) => a.t >= t0);
+    $("marks").innerHTML = acts.map((a) => `<line x1="${x(a.t)}" x2="${x(a.t)}" y1="12" y2="${bot}" stroke="#AEAEB2" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join("");
+    const lbl = $("markLbl");
+    if (acts.length) { lbl.hidden = false; lbl.textContent = "Aksi " + hhmm(acts[0].t); lbl.style.left = `calc(44px + (100% - 44px) * ${x(acts[0].t) / W})`; }
+    else lbl.hidden = true;
+    const xl = $("xLabels").children;
+    for (let i = 0; i < 3; i++) xl[i].textContent = hhmm(t0 + (span / 3) * i);
+  }
+
+  function renderVerify(r, now, p) {
+    $("vBusy").hidden = !p; $("vIdle").hidden = !!p;
+    if (!p) {
+      $("vIdleTxt").textContent = r.occupied ? "Ada orang di ruangan, jadi semua beban dibiarkan menyala."
+        : r.occupied === false && !r.acted ? "Ruang kosong. Gateway menunggu " + Math.round(state.wait_s / 60) + " menit sebelum bertindak."
+        : r.occupied === false ? "Perintah terakhir sudah selesai diverifikasi." : "Menunggu data dari node.";
+      return;
+    }
+    const measurable = p.ratio !== null && p.ratio !== undefined;
+    const ratio = measurable ? Math.max(0, Math.min(1, p.ratio)) : (p.acked ? 1 : 0);
+    const warn = p.try > 1;
+    $("ringArc").setAttribute("stroke-dasharray", (ratio * C).toFixed(1) + " " + C);
+    $("ringArc").setAttribute("stroke", warn ? "#A65400" : "#1967D2");
+    $("ringPct").textContent = measurable ? Math.round(ratio * 100) + "%" : (p.acked ? "Ack" : "–");
+    $("vLabel").textContent = !p.acked ? "Menunggu balasan node" : !measurable ? "Beban tidak terdeteksi, cukup ack"
+      : ratio >= 0.7 ? "Lolos" : warn ? "Penurunan belum cukup" : "Memantau daya";
+    $("vLabel").style.color = warn ? "var(--warn)" : "var(--ink)";
+    $("vCmd").textContent = (p.cmd === "ir" ? "IR, " : "Relay " + p.args.ch + ", ") + lc1(cmdText(p.cmd, p.args, p.appliance));
+    $("vTime").textContent = Math.round(p.elapsed_s) + " / " + Math.round(p.window_s) + " dtk";
+    $("vTry").textContent = p.try + " dari " + p.max_tries;
+    $("vDrop").textContent = measurable ? nf0.format(p.drop_w) + " dari " + nf0.format(p.expect_w) + " W" : "–";
+  }
+
+  function renderAppliances(r) {
+    $("appRows").innerHTML = r.appliances.map((a) => {
+      const st = { on: dot("on", "Menyala"), turning_off: dot("hollow", "Sedang dimatikan"), cut: dot("idle", "Diputus"), off: dot("idle", "Mati") }[a.status];
+      const has = a.score !== null && a.score !== undefined && a.threshold;
+      const w = has ? Math.min(1, a.score / a.threshold) * 100 : 0;
+      const lv = a.anomaly ? "Tinggi" : has ? "Normal" : "Belum ada data";
+      return `<tr><th scope="row"><div class="name">${esc(a.name)}</div><div class="hint">${pathText(a)}</div></th>
+        <td>${st}</td><td class="num">${nf0.format(a.power_w)} W</td>
+        <td><div class="bar${a.anomaly ? " hi" : ""}"><div class="tr"><div class="fl" style="width:${w.toFixed(0)}%"></div></div><span class="lv">${lv}</span></div></td></tr>`;
+    }).join("");
+  }
+
+  const matches = (x, cmd, ch) => x.cmd === cmd && (ch === undefined || x.args.ch === ch);
+  function busyFor(p, cmd, ch) { return !!p && matches(p, cmd, ch); }
+  function queuedFor(r, cmd, ch) { return (r.queue || []).some((q) => matches(q, cmd, ch)); }
+  function hint(el, base, r, p, cmd, ch) {
+    el.textContent = busyFor(p, cmd, ch) ? base + " · sedang diverifikasi" : queuedFor(r, cmd, ch) ? base + " · dalam antrean" : base;
+  }
+  function renderControls(r, p) {
+    [1, 2].forEach((ch) => {
+      const b = $("sw" + ch), on = r.relay ? !!r.relay[ch - 1] : false;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.disabled = busyFor(p, "relay", ch) || queuedFor(r, "relay", ch) || Date.now() - (sentAt["r" + ch] || 0) < 2000;
+      hint($("h" + ch), "Relay " + ch, r, p, "relay", ch);
+    });
+    const ac = r.appliances.find((a) => a.path === "ir");
+    $("acName").textContent = ac ? ac.name : "AC";
+    $("acBtn").disabled = busyFor(p, "ir") || queuedFor(r, "ir") || Date.now() - (sentAt.ir || 0) < 2000;
+    hint($("h3"), "Inframerah", r, p, "ir");
+    const ess = r.appliances.find((a) => a.essential);
+    $("essRow").hidden = !ess;
+    if (ess) $("essRow").innerHTML = `<div><div class="n">${esc(ess.name)}</div><div class="h">Esensial</div></div>
+      <span class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Dilindungi</span>`;
+  }
+  [1, 2].forEach((ch) => $("sw" + ch).addEventListener("click", () => {
+    const r = state && state.rooms[room]; if (!r || !r.relay) return;
+    const on = !r.relay[ch - 1];
+    if (send({ cmd: "relay", ch, on })) { sentAt["r" + ch] = Date.now(); toast((on ? "Menyalakan " : "Memutus ") + (ch === 1 ? "zona lampu" : "stop kontak")); render(); }
+  }));
+  $("acBtn").addEventListener("click", () => {
+    if (send({ cmd: "ir", code: "ac_off" })) { sentAt.ir = Date.now(); toast("Mengirim perintah IR ke AC"); render(); }
+  });
+
+  function renderActions(r) {
+    const rows = r.actions.slice(0, 5);
+    if (!rows.length) { $("actRows").innerHTML = `<tr><td colspan="4" class="muted">Belum ada perintah.</td></tr>`; return; }
+    $("actRows").innerHTML = rows.map((a) => {
+      const measurable = a.expect_w >= 20;
+      const drop = a.result === "pending" ? "–" : measurable && a.ratio !== null ? Math.round(a.ratio * 100) + "%" : "–";
+      let res;
+      if (a.result === "pending") res = dot("hollow", a.try > 1 ? "Mengirim ulang" : "Memverifikasi");
+      else if (a.result === "ok") res = dot("on", a.try > 1 ? "Berhasil di percobaan " + a.try : measurable ? "Berhasil" : "Diterima node");
+      else if (a.result === "fail") res = dot("warn", "Gagal setelah " + a.try + " kali");
+      else if (a.result === "retry") res = dot("hollow", "Mengirim ulang");
+      else res = dot("idle", "Menunggu");
+      return `<tr><td class="num muted">${hhmm(a.t)}</td><th scope="row">${esc(cmdText(a.cmd, a.args, a.appliance))}</th><td class="num">${drop}</td><td>${res}</td></tr>`;
+    }).join("");
+  }
+
+  function renderAlerts(r) {
+    if (!r.alerts.length) { $("alertList").innerHTML = `<div class="none">Belum ada peringatan.</div>`; return; }
+    $("alertList").innerHTML = r.alerts.map((a) => `<div class="alert">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A65400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${alertIcon(a.kind)}</svg></span>
+      <div style="flex:1;min-width:0"><div class="tt"><span>${esc(alertTitle(a, r))}</span><span class="num">${hhmm(a.t)}</span></div>
+      <div class="msg">${esc(alertBody(a))}</div></div></div>`).join("");
+  }
+
+  connect();
+})();
+</script>
+</body>
+</html>

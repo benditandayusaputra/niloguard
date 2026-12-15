@@ -17,3 +17,11 @@ dist/
 .vscode/
 .idea/
 *.log
+
+# Gateway
+niloguard.db
+gateway/mosquitto/passwd
+gateway/mosquitto/dev.env
+
+# Local tooling
+.claude/

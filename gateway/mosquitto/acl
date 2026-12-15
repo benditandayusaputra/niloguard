@@ -1,0 +1,17 @@
+# Gateway: reads and writes everything under niloguard/.
+user gateway
+topic readwrite niloguard/#
+
+# Node lab01: publishes only its own room, reads its commands and the gateway heartbeat.
+user node-lab01
+topic write niloguard/lab01/telemetri
+topic write niloguard/lab01/status
+topic write niloguard/lab01/node
+topic write niloguard/lab01/pong
+topic read niloguard/lab01/perintah
+topic read niloguard/lab01/ping
+topic read niloguard/gateway/hb
+
+# Dashboard: read only.
+user dash
+topic read niloguard/#
