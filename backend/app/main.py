@@ -6,11 +6,18 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import Any, Dict, Set
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
 from .benchmarks import run_24h_building_benchmark
 from .controller import NiloGuardSimulation
+from .device import (
+    DeviceCommandRequest,
+    DeviceStore,
+    DeviceSyncRequest,
+    is_physical_node_payload,
+)
 from .schemas import (
     CalibrationStartRequest,
     DemoPresetRequest,
@@ -44,6 +51,7 @@ class ConnectionManager:
 
 sim = NiloGuardSimulation(tick_dt=0.25)
 manager = ConnectionManager()
+device = DeviceStore()
 latest_packet_json: str = sim.step().model_dump_json()
 
 
@@ -161,9 +169,36 @@ def start_calibration(req: CalibrationStartRequest) -> Dict[str, Any]:
     return {"ok": True, "device_name": req.name, "duration_seconds": req.duration_seconds}
 
 
+@app.post("/api/device/sync")
+def device_sync(req: DeviceSyncRequest, request: Request) -> Dict[str, Any]:
+    """Data from the physical ESP32 node. Never touches the web simulation."""
+    device.update(req, request.client.host if request.client else None)
+    return device.reply(req.last_cmd)
+
+
+@app.post("/api/device/command")
+def device_command(req: DeviceCommandRequest) -> Dict[str, Any]:
+    """Perintah dari dashboard ke alat fisik: nyalakan atau matikan satu beban."""
+    if not device.send_command(req.key, req.on):
+        raise HTTPException(status_code=409, detail="ESP32 tidak tersambung")
+    return {"ok": True}
+
+
+@app.get("/api/device")
+def get_device(request: Request) -> Dict[str, Any]:
+    return device.snapshot(port=request.url.port or 8000)
+
+
 @app.post("/api/wokwi/sync")
-def wokwi_sync(payload: Dict[str, Any]) -> Dict[str, Any]:
+def wokwi_sync(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
     """Optional bridge endpoint allowing Wokwi ESP32 sketch to mirror states into the Digital Twin."""
+    # Firmware fisik versi lama masih mengirim ke sini. Alihkan supaya tidak mengubah simulasi.
+    if is_physical_node_payload(payload):
+        try:
+            req = DeviceSyncRequest.model_validate(payload)
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail=exc.errors(include_context=False)) from exc
+        return device_sync(req, request)
     if "occupancy_mode" in payload and payload["occupancy_mode"] in (
         "moving",
         "static_seated",

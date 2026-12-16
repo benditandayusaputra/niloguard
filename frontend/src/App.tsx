@@ -17,11 +17,14 @@ import {
   UserMinus,
   Users,
   Waves,
+  Wifi,
 } from 'lucide-react';
 import { useSimulation } from './hooks/useSimulation';
+import { useDevice } from './hooks/useDevice';
 import type { CameraPreset, StudioTab, TelemetryPacket, ThemeMode } from './types/telemetry';
 import { RoomScene } from './components/twin3d/RoomScene';
 import { ControlDock } from './components/controls/ControlDock';
+import { DeviceView } from './components/device/DeviceView';
 import { HardwareWorkbenchView } from './components/workbench/HardwareWorkbenchView';
 import { NilmLabView } from './components/nilm/NilmLabView';
 import { InteractiveSchematicView } from './components/circuit/InteractiveSchematicView';
@@ -120,6 +123,14 @@ function getLiveStory(t: TelemetryPacket): {
   };
 }
 
+const TAB_IDS: StudioTab[] = ['twin3d', 'device', 'workbench', 'nilm', 'circuit', 'benchmarks'];
+
+// Tab disimpan di alamat (mis. /#device) supaya tetap sama setelah halaman di-refresh.
+function tabFromHash(): StudioTab {
+  const id = window.location.hash.slice(1);
+  return TAB_IDS.find((t) => t === id) ?? 'twin3d';
+}
+
 export function App() {
   const {
     telemetry,
@@ -133,8 +144,9 @@ export function App() {
     startCalibration,
     runBenchmarks,
   } = useSimulation();
+  const device = useDevice();
 
-  const [tab, setTab] = useState<StudioTab>('twin3d');
+  const [tab, setTab] = useState<StudioTab>(tabFromHash);
   const [theme, setTheme] = useState<ThemeMode>('daylight');
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('isometric');
   const [activePreset, setActivePreset] = useState<DemoPresetId>('normal_class');
@@ -142,6 +154,12 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme === 'slate' ? 'slate' : 'daylight');
   }, [theme]);
+
+  useEffect(() => {
+    const syncTab = () => setTab(tabFromHash());
+    window.addEventListener('hashchange', syncTab);
+    return () => window.removeEventListener('hashchange', syncTab);
+  }, []);
 
   const handlePreset = (preset: DemoPresetId) => {
     setActivePreset(preset);
@@ -153,6 +171,7 @@ export function App() {
 
   const tabs: Array<{ id: StudioTab; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'twin3d', label: 'Simulasi 3D', Icon: Box },
+    { id: 'device', label: 'Alat Real', Icon: Wifi },
     { id: 'workbench', label: 'Enclosure & ESP32', Icon: CircuitBoard },
     { id: 'nilm', label: 'Cara Kerja AI', Icon: Waves },
     { id: 'circuit', label: 'Skematik CAD', Icon: Cpu },
@@ -261,7 +280,9 @@ export function App() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setTab(id)}
+                onClick={() => {
+                  window.location.hash = id;
+                }}
                 className="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all border-0"
                 style={{
                   backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
@@ -271,6 +292,14 @@ export function App() {
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{label}</span>
+                {id === 'device' && (
+                  <span
+                    role="img"
+                    aria-label={device.online ? 'ESP32 tersambung' : 'ESP32 belum tersambung'}
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: device.online ? 'var(--accent-emerald)' : 'var(--border-strong)' }}
+                  />
+                )}
               </button>
             );
           })}
@@ -278,8 +307,9 @@ export function App() {
 
         {/* Right Live Watt Pill + Theme Toggle */}
         <div className="flex items-center gap-2.5">
-          {telemetry && (
+          {telemetry && tab !== 'device' && (
             <div
+              title="Daya simulasi"
               className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono-tech text-xs font-bold"
               style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-primary)' }}
             >
@@ -310,7 +340,9 @@ export function App() {
 
       {/* MAIN WORKSPACE */}
       <main className="flex-1 min-h-0 relative">
-        {!telemetry ? (
+        {tab === 'device' ? (
+          <DeviceView snapshot={device.snapshot} backend={device.backend} theme={theme} />
+        ) : !telemetry ? (
           <div className="h-full flex items-center justify-center text-sm" style={{ color: 'var(--ink-muted)' }}>
             Menghubungkan ke mesin simulasi NiloGuard...
           </div>
