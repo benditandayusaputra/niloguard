@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 560" width="990" height="560" font-family="Arial, Helvetica, sans-serif" role="img" xmlns:c2pa="http://c2pa.org/manifest"><title>Tes TSOP38238 di D15 dengan LED biasa</title><rect width="990" height="560" fill="#FFFFFF"/>
+<text x="30" y="26" font-size="20" font-weight="bold" fill="#222222">Tes TSOP38238 di D15 dengan LED biasa</text>
+<rect x="30" y="472" width="830" height="26" rx="4" fill="#F3F3F1" stroke="#CFCFCB" stroke-width="1"/>
+<polyline points="40,485 850,485" fill="none" stroke="#222222" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="872" y="485" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#222222">Jalur GND</text>
+<rect x="370" y="48" width="160" height="346" rx="8" fill="#2F3B45" stroke="none" stroke-width="1.5"/>
+<rect x="415" y="56" width="70" height="52" rx="3" fill="#C9CED2" stroke="none" stroke-width="1.5"/>
+<text x="450" y="82" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="normal" fill="#222222">WiFi</text>
+<rect x="428" y="376" width="44" height="26" rx="3" fill="#C9CED2" stroke="#8A9096" stroke-width="1.5"/>
+<text x="450" y="389" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="normal" fill="#222222">USB</text>
+<text x="450" y="205" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="bold" fill="#FFFFFF">ESP32</text>
+<circle cx="376" cy="80" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="80" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">EN</text>
+<circle cx="524" cy="80" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="80" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D23</text>
+<circle cx="376" cy="100" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="100" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">VP</text>
+<circle cx="524" cy="100" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="100" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D22</text>
+<circle cx="376" cy="120" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="120" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">VN</text>
+<circle cx="524" cy="120" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="120" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">TX0</text>
+<circle cx="376" cy="140" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="140" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D34</text>
+<circle cx="524" cy="140" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="140" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">RX0</text>
+<circle cx="376" cy="160" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="160" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D35</text>
+<circle cx="524" cy="160" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="160" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D21</text>
+<circle cx="376" cy="180" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="180" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D32</text>
+<circle cx="524" cy="180" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="180" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D19</text>
+<circle cx="376" cy="200" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="200" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D33</text>
+<circle cx="524" cy="200" r="4.5" fill="#FFD23F"/>
+<text x="512" y="200" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="bold" fill="#FFD23F">D18</text>
+<circle cx="376" cy="220" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="220" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D25</text>
+<circle cx="524" cy="220" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="220" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D5</text>
+<circle cx="376" cy="240" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="240" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D26</text>
+<circle cx="524" cy="240" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="240" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">TX2</text>
+<circle cx="376" cy="260" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="260" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D27</text>
+<circle cx="524" cy="260" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="260" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">RX2</text>
+<circle cx="376" cy="280" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="280" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D14</text>
+<circle cx="524" cy="280" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="280" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D4</text>
+<circle cx="376" cy="300" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="300" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D12</text>
+<circle cx="524" cy="300" r="4.5" fill="#8E9AA3"/>
+<text x="512" y="300" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D2</text>
+<circle cx="376" cy="320" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="320" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">D13</text>
+<circle cx="524" cy="320" r="4.5" fill="#FFD23F"/>
+<text x="512" y="320" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="bold" fill="#FFD23F">D15</text>
+<circle cx="376" cy="340" r="4.5" fill="#FFD23F"/>
+<text x="388" y="340" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#FFD23F">GND</text>
+<circle cx="524" cy="340" r="4.5" fill="#FFD23F"/>
+<text x="512" y="340" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="bold" fill="#FFD23F">GND</text>
+<circle cx="376" cy="360" r="4.5" fill="#8E9AA3"/>
+<text x="388" y="360" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="normal" fill="#AEB8BF">VIN</text>
+<circle cx="524" cy="360" r="4.5" fill="#FFD23F"/>
+<text x="512" y="360" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="bold" fill="#FFD23F">3V3</text>
+<polyline points="296,340 258,340 258,485" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="258" cy="485" r="8" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<rect x="296" y="330" width="66" height="20" rx="4" fill="#222222" stroke="none" stroke-width="1.5"/>
+<text x="329" y="340" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">GND</text>
+<polyline points="604,320 720,320" fill="none" stroke="#1E6FD0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604,340 720,340" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604,360 720,360" fill="none" stroke="#E08A00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="538" y="310" width="66" height="20" rx="4" fill="#1E6FD0" stroke="none" stroke-width="1.5"/>
+<text x="571" y="320" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">D15</text>
+<rect x="538" y="330" width="66" height="20" rx="4" fill="#222222" stroke="none" stroke-width="1.5"/>
+<text x="571" y="340" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">GND</text>
+<rect x="538" y="350" width="66" height="20" rx="4" fill="#E08A00" stroke="none" stroke-width="1.5"/>
+<text x="571" y="360" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">3V3</text>
+<rect x="720" y="295" width="150" height="90" rx="6" fill="#2B2B2B" stroke="none" stroke-width="1.5"/>
+<circle cx="825" cy="340" r="28" fill="#4A4A4A" stroke="#777777" stroke-width="2"/>
+<text x="728" y="320" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">1 OUT</text>
+<text x="728" y="340" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">2 GND</text>
+<text x="728" y="360" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">3 VS</text>
+<text x="720" y="402" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#222222">TSOP: 1, 2, 3 dari kiri,</text>
+<text x="720" y="420" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#222222">kubah menghadap kamu</text>
+<polyline points="604,200 730,200" fill="none" stroke="#0F8A4C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="538" y="190" width="66" height="20" rx="4" fill="#0F8A4C" stroke="none" stroke-width="1.5"/>
+<text x="571" y="200" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#FFFFFF">D18</text>
+<rect x="628" y="187" width="60" height="26" rx="5" fill="#EBD3A4" stroke="#9A7B3F" stroke-width="1.5"/>
+<text x="658" y="200" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">1 kΩ</text>
+<path d="M730 176 H772 A24 24 0 0 1 772 224 H730 Z" fill="#F7B5B5" stroke="#C43C3C" stroke-width="2"/>
+<text x="760" y="200" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">LED</text>
+<polyline points="796,200 900,200 900,450 800,450 800,485" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="800" cy="485" r="8" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<text x="722" y="156" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="normal" fill="#222222">kaki panjang (+)</text>
+<text x="812" y="182" text-anchor="start" dominant-baseline="central" font-size="15" font-weight="normal" fill="#222222">kaki pendek (-)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyMjY3YTE2Ni1hOWMwLTQ2ODAtOTkwZC00ZjUzNzRlNWE4MGMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKhJVHfjj/AHIOUAU+U+fQAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4MDE3NzM5Yi1mNmYxLTQzNTktYjZiNC00MDg2MjY1NjcyMWFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoIwUCA643bJcuSadW7g0o5AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg9vNGOijk+MKL4z6BsJ8c3wKRfx6qgHw7FyKi/Cm2YNCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOi3njVDUfuGIuN5YJm1Nu4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHJmSZYd826+UPJwX0gAkroVz0DW0Hp+skqhafA7v/FMZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSnpZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjIyNjdhMTY2LWE5YzAtNDY4MC05OTBkLTRmNTM3NGU1YTgwYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmY5OTM5NjFmLTI3ZjctNGFhMi05ZmIxLTQzYjQ0NTg2MjUxMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD280Y6KOT4wovjPoGwnxzfApF/HqqAfDsXIqL8KbZg0KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg+bG5d9fhmGgEIx1i5MvLOrnC5txOIQOvI7CGTHnDIPuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggeqze0vOn6ljFKP/Tffc197roVkfKTrzH4oGVysHQy1h0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMx6sSmRbCqlMxA5S+L9EIdam21b4SJNamITQsDnllB19P+w8++Z0RRJXsJV7YpkmzhqPAdnu1BenhCH8SDpECc=</c2pa:manifest></metadata></svg>

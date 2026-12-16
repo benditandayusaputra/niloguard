@@ -12,6 +12,9 @@ dist/
 *.local
 *.tsbuildinfo
 
+# Password WiFi ESP32
+config_wifi.h
+
 # OS & Editor
 .DS_Store
 .vscode/

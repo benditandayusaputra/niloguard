@@ -5,8 +5,12 @@
  *   Radar LD2410C  -> diganti sensor PIR di GPIO27
  *   Meter PZEM     -> diganti angka SIMULASI (bukan hasil pengukuran)
  *
+ * LED biasa di GPIO18 menjadi contoh lampu ruangan: menyala selama zona ON (ada
+ * orang atau masih masa tenggang), mati saat sistem mematikan zona.
+ *
  * Versi lengkap: ../esp32_production/niloguard_esp32.ino
- * Pin lain, relay, IR, OLED, dan alur kontrol sama dengan versi lengkap.
+ * TSOP38238 di GPIO15 (versi lengkap: GPIO13). Pin lain dan alur kontrol sama.
+ * Rangkaian dan daftar kabel: README.md di folder ini.
  *
  * Board   : ESP32 DevKit V1 (ESP32-WROOM-32)
  * Library : IRremoteESP8266, Adafruit SSD1306, Adafruit GFX Library, ArduinoJson 7
@@ -26,6 +30,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <ESPmDNS.h>
 #include <Preferences.h>
 #include <Wire.h>
 #include <Adafruit_GFX.h>
@@ -36,16 +41,14 @@
 #include <IRutils.h>
 #include <ArduinoJson.h>
 
-// ---------- Wajib diisi sebelum upload ----------
-const char *WIFI_SSID   = "ISI_NAMA_WIFI";
-const char *WIFI_PASS   = "ISI_PASSWORD_WIFI";
-// IP laptop yang menjalankan backend dengan --host 0.0.0.0. Jangan 127.0.0.1.
-const char *BACKEND_URL = "http://192.168.1.10:8000/api/wokwi/sync";
+// Setelan WiFi, nama laptop, dan alamat cadangan. Salin dari config_wifi.example.h.
+#include "config_wifi.h"
 
 // ---------- Pin ----------
 constexpr uint8_t PIN_PIR      = 27;  // OUT PIR, HIGH = ada gerakan (pin yang sama dengan OUT LD2410C)
 constexpr uint8_t PIN_IR_TX    = 14;  // basis 2N2222A lewat 1 kOhm
-constexpr uint8_t PIN_IR_RX    = 13;  // OUT TSOP38238
+constexpr uint8_t PIN_IR_RX    = 15;  // OUT TSOP38238
+constexpr uint8_t PIN_LED      = 18;  // LED biasa lewat 1 kOhm, contoh lampu ruangan
 constexpr uint8_t PIN_RELAY_Z1 = 32;  // IN1 relay, zona lampu
 constexpr uint8_t PIN_RELAY_Z2 = 33;  // IN2 relay, zona utilitas
 constexpr uint8_t PIN_BUTTON   = 4;   // tombol ke GND
@@ -61,7 +64,8 @@ constexpr uint32_t SHED_SETTLE_MS = 2000;
 constexpr uint32_t IR_VERIFY_MS   = 8000;
 constexpr uint8_t  IR_MAX_RETRY   = 2;
 constexpr uint32_t POLL_MS        = 200;
-constexpr uint32_t SYNC_MS        = 2000;
+constexpr uint32_t SYNC_MS        = 1000;
+constexpr uint32_t SYNC_RETRY_MS  = 5000;    // jeda kalau backend tidak menjawab
 constexpr uint16_t IR_BUF_LEN     = 1024;
 
 // ---------- Beban simulasi (watt), pengganti PZEM ----------
@@ -125,6 +129,17 @@ void setZones(bool on) {
   zonesOn = on;
   digitalWrite(PIN_RELAY_Z1, on ? HIGH : LOW);
   digitalWrite(PIN_RELAY_Z2, on ? HIGH : LOW);
+  digitalWrite(PIN_LED, on ? HIGH : LOW);
+}
+
+void blinkLed(uint8_t times) {
+  for (uint8_t i = 0; i < times; i++) {
+    digitalWrite(PIN_LED, LOW);
+    delay(150);
+    digitalWrite(PIN_LED, HIGH);
+    delay(150);
+  }
+  digitalWrite(PIN_LED, zonesOn ? HIGH : LOW);  // kembali mengikuti zona
 }
 
 bool sendIrOff() {
@@ -232,6 +247,7 @@ void learnIr() {
     char buf[24];
     snprintf(buf, sizeof(buf), "%u durasi", irOffLen);
     showMessage("BELAJAR IR", "Kode OFF tersimpan", buf);
+    blinkLed(3);
   } else {
     showMessage("BELAJAR IR", "Gagal / waktu habis", "Coba lebih dekat");
   }
@@ -335,10 +351,41 @@ void drawOled(const Reading &m, bool pirReady, bool motion, uint32_t now) {
   oled.display();
 }
 
-void syncBackend(const Reading &m, bool present, uint32_t now) {
+// Alasan WiFi belum tersambung, dilaporkan tiap 10 detik.
+void reportWifi(uint32_t now) {
+  static bool wasConnected = false;
+  static uint32_t lastReport = 0;
+  bool connected = WiFi.status() == WL_CONNECTED;
+  if (connected && !wasConnected) {
+    Serial.printf("[WIFI] tersambung ke %s, IP %s\n", WIFI_SSID, WiFi.localIP().toString().c_str());
+  } else if (!connected && now - lastReport >= 10000) {
+    lastReport = now;
+    const char *why = WiFi.status() == WL_NO_SSID_AVAIL
+                        ? "nama WiFi tidak ditemukan, cek ejaan dan pastikan 2,4 GHz"
+                        : "cek password dan sinyal";
+    Serial.printf("[WIFI] belum tersambung ke %s: %s\n", WIFI_SSID, why);
+  }
+  wasConnected = connected;
+}
+
+// Cari IP laptop lewat mDNS. Kalau tidak ketemu, pakai BACKEND_URL.
+String findBackend() {
+  static bool mdnsOn = false;
+  if (!mdnsOn) mdnsOn = MDNS.begin("niloguard");
+  IPAddress ip = mdnsOn ? MDNS.queryHost(LAPTOP_HOST, 1500) : IPAddress();
+  String url = ip == IPAddress() ? String(BACKEND_URL) : "http://" + ip.toString() + ":8000/api/device/sync";
+  Serial.printf("[SYNC] %s, kirim ke %s\n",
+                ip == IPAddress() ? "laptop tidak ditemukan lewat nama" : "laptop ditemukan", url.c_str());
+  return url;
+}
+
+void syncBackend(const Reading &m, bool present, bool pirReady, uint32_t now) {
   static uint32_t lastSync = 0;
-  if (now - lastSync < SYNC_MS || WiFi.status() != WL_CONNECTED) return;
+  static uint32_t waitMs = SYNC_MS;
+  static String url;
+  if (now - lastSync < waitMs || WiFi.status() != WL_CONNECTED) return;
   lastSync = now;
+  if (url.isEmpty()) url = findBackend();
 
   JsonDocument doc;
   // PIR tidak bisa membedakan duduk diam dan kosong, jadi "static_seated" tidak pernah dikirim.
@@ -348,6 +395,12 @@ void syncBackend(const Reading &m, bool present, uint32_t now) {
   doc["zones_on"]        = zonesOn;
   doc["presence_sensor"] = "pir";
   doc["meter_source"]    = "simulasi";
+  doc["pir_ready"]       = pirReady;
+  doc["ir_learned"]      = irOffLen > 0;
+  doc["grace_ms"]        = GRACE_MS;
+  if (state == State::Grace) doc["grace_left_ms"] = GRACE_MS - min(GRACE_MS, now - vacantSince);
+  doc["uptime_s"]        = now / 1000;
+  doc["rssi"]            = WiFi.RSSI();
   float s = m.v * m.i;
   doc["v_rms"]      = m.v;
   doc["i_rms"]      = m.i;
@@ -363,10 +416,15 @@ void syncBackend(const Reading &m, bool present, uint32_t now) {
   HTTPClient http;
   http.setConnectTimeout(800);
   http.setTimeout(800);
-  if (!http.begin(BACKEND_URL)) return;
+  if (!http.begin(url)) return;
   http.addHeader("Content-Type", "application/json");
   int code = http.POST(body);
-  if (code != 200) Serial.printf("[SYNC] gagal, kode %d\n", code);
+  // Backend mati: jarangkan percobaan supaya PIR dan tombol tetap responsif.
+  waitMs = code == 200 ? SYNC_MS : SYNC_RETRY_MS;
+  if (code != 200) {
+    Serial.printf("[SYNC] gagal, kode %d\n", code);
+    url = "";  // laptop mungkin pindah IP, cari lagi di percobaan berikutnya
+  }
   http.end();
 }
 
@@ -379,6 +437,8 @@ void setup() {
   setZones(true);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
   pinMode(PIN_PIR, INPUT_PULLDOWN);
+  pinMode(PIN_LED, OUTPUT);
+  blinkLed(3);  // penanda LED terpasang benar
 
   Serial.begin(115200);
   Serial.println("[NILOGUARD] versi sementara: PIR + meter SIMULASI");
@@ -423,5 +483,6 @@ void loop() {
   Reading m = readMeterSim(now);
   stepFsm(present, m, now);
   drawOled(m, pirReady, motion, now);
-  syncBackend(m, present, now);
+  reportWifi(now);
+  syncBackend(m, present, pirReady, now);
 }

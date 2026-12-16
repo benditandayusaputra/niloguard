@@ -55,4 +55,5 @@ cd frontend && pnpm exec tsc --noEmit && pnpm build
 - Bill of Materials (~Rp585.000/node) & Pinout: `hardware/BOM_dan_Spesifikasi.md`
 - Firmware ESP32 fisik produksi: `hardware/esp32_production/niloguard_esp32.ino`
 - Versi sementara dengan PIR dan meter simulasi (firmware, rangkaian, panduan rakit): [`hardware/niloguard_esp32_pir/`](hardware/niloguard_esp32_pir/README.md)
+- Versi full dengan radar dan IR, PZEM menyusul: [`hardware/niloguard_esp32_radar/`](hardware/niloguard_esp32_radar/README.md)
 - Simulasi Wokwi siap tempel (`wokwi.com/projects/new/esp32`): `wokwi/diagram.json`, `wokwi/sketch.ino`, `wokwi/libraries.txt`

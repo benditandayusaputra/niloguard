@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 770" width="1270" height="770" font-family="Arial, Helvetica, sans-serif" role="img" xmlns:c2pa="http://c2pa.org/manifest"><title>Langkah 6: tombol (kabel 18 dan 19)</title><rect width="1270" height="770" fill="#FFFFFF"/>
+<text x="40" y="30" font-size="24" font-weight="bold" fill="#222222">Langkah 6: tombol (kabel 18 dan 19)</text>
+<rect x="370" y="78" width="30" height="640" rx="5" fill="#F3F3F1" stroke="#CFCFCB" stroke-width="1.5"/>
+<line x1="385" y1="86" x2="385" y2="710" stroke="#D93030" stroke-width="3"/>
+<text x="385" y="62" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#D93030">5V</text>
+<rect x="415" y="78" width="30" height="640" rx="5" fill="#F3F3F1" stroke="#CFCFCB" stroke-width="1.5"/>
+<line x1="430" y1="86" x2="430" y2="710" stroke="#222222" stroke-width="3"/>
+<text x="430" y="62" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#222222">GND</text>
+<rect x="795" y="78" width="30" height="640" rx="5" fill="#F3F3F1" stroke="#CFCFCB" stroke-width="1.5"/>
+<line x1="810" y1="86" x2="810" y2="710" stroke="#222222" stroke-width="3"/>
+<text x="810" y="62" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#222222">GND</text>
+<rect x="840" y="78" width="30" height="640" rx="5" fill="#F3F3F1" stroke="#CFCFCB" stroke-width="1.5"/>
+<line x1="855" y1="86" x2="855" y2="710" stroke="#E08A00" stroke-width="3"/>
+<text x="855" y="62" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#E08A00">3,3V</text>
+<rect x="520" y="66" width="200" height="672" rx="8" fill="#2F3B45" stroke="none" stroke-width="1.5"/>
+<rect x="583" y="76" width="74" height="56" rx="4" fill="#C9CED2" stroke="none" stroke-width="1.5"/>
+<text x="620" y="104" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="normal" fill="#222222">WiFi</text>
+<rect x="592" y="718" width="56" height="34" rx="4" fill="#C9CED2" stroke="#8A9096" stroke-width="1.5"/>
+<text x="620" y="735" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="normal" fill="#222222">USB</text>
+<text x="620" y="390" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="bold" fill="#FFFFFF">ESP32</text>
+<circle cx="530" cy="110" r="6" fill="#73808A"/>
+<text x="546" y="110" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">EN</text>
+<circle cx="710" cy="110" r="6" fill="#73808A"/>
+<text x="694" y="110" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D23</text>
+<circle cx="530" cy="150" r="6" fill="#73808A"/>
+<text x="546" y="150" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">VP</text>
+<circle cx="710" cy="150" r="6" fill="#73808A"/>
+<text x="694" y="150" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D22</text>
+<circle cx="530" cy="190" r="6" fill="#73808A"/>
+<text x="546" y="190" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">VN</text>
+<circle cx="710" cy="190" r="6" fill="#73808A"/>
+<text x="694" y="190" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">TX0</text>
+<circle cx="530" cy="230" r="6" fill="#73808A"/>
+<text x="546" y="230" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D34</text>
+<circle cx="710" cy="230" r="6" fill="#73808A"/>
+<text x="694" y="230" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">RX0</text>
+<circle cx="530" cy="270" r="6" fill="#73808A"/>
+<text x="546" y="270" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D35</text>
+<circle cx="710" cy="270" r="6" fill="#73808A"/>
+<text x="694" y="270" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D21</text>
+<circle cx="530" cy="310" r="6" fill="#73808A"/>
+<text x="546" y="310" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D32</text>
+<circle cx="710" cy="310" r="6" fill="#73808A"/>
+<text x="694" y="310" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D19</text>
+<circle cx="530" cy="350" r="6" fill="#73808A"/>
+<text x="546" y="350" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D33</text>
+<circle cx="710" cy="350" r="6" fill="#73808A"/>
+<text x="694" y="350" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D18</text>
+<circle cx="530" cy="390" r="6" fill="#73808A"/>
+<text x="546" y="390" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D25</text>
+<circle cx="710" cy="390" r="6" fill="#73808A"/>
+<text x="694" y="390" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D5</text>
+<circle cx="530" cy="430" r="6" fill="#73808A"/>
+<text x="546" y="430" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D26</text>
+<circle cx="710" cy="430" r="6" fill="#73808A"/>
+<text x="694" y="430" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">TX2</text>
+<circle cx="530" cy="470" r="6" fill="#73808A"/>
+<text x="546" y="470" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D27</text>
+<circle cx="710" cy="470" r="6" fill="#73808A"/>
+<text x="694" y="470" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">RX2</text>
+<circle cx="530" cy="510" r="6" fill="#73808A"/>
+<text x="546" y="510" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D14</text>
+<circle cx="710" cy="510" r="6" fill="#FFD23F"/>
+<text x="694" y="510" text-anchor="end" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFD23F">D4</text>
+<circle cx="530" cy="550" r="6" fill="#73808A"/>
+<text x="546" y="550" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D12</text>
+<circle cx="710" cy="550" r="6" fill="#73808A"/>
+<text x="694" y="550" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D2</text>
+<circle cx="530" cy="590" r="6" fill="#73808A"/>
+<text x="546" y="590" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D13</text>
+<circle cx="710" cy="590" r="6" fill="#73808A"/>
+<text x="694" y="590" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">D15</text>
+<circle cx="530" cy="630" r="6" fill="#73808A"/>
+<text x="546" y="630" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">GND</text>
+<circle cx="710" cy="630" r="6" fill="#73808A"/>
+<text x="694" y="630" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">GND</text>
+<circle cx="530" cy="670" r="6" fill="#73808A"/>
+<text x="546" y="670" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">VIN</text>
+<circle cx="710" cy="670" r="6" fill="#73808A"/>
+<text x="694" y="670" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#93A0A9">3V3</text>
+<g opacity="0.13">
+<polyline points="520,670 385,670" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="520,670 385,670" fill="none" stroke="#D93030" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="385" cy="670" r="9" fill="#D93030" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="475" cy="670" r="14" fill="#FFFFFF" stroke="#D93030" stroke-width="3"/>
+<text x="475" y="670" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">1</text>
+<polyline points="520,630 430,630" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="520,630 430,630" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="430" cy="630" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="475" cy="630" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="475" y="630" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">2</text>
+<polyline points="720,670 855,670" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="720,670 855,670" fill="none" stroke="#E08A00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="855" cy="670" r="9" fill="#E08A00" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="765" cy="670" r="14" fill="#FFFFFF" stroke="#E08A00" stroke-width="3"/>
+<text x="765" y="670" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">3</text>
+<polyline points="720,630 810,630" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="720,630 810,630" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="810" cy="630" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="765" cy="630" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="765" y="630" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">4</text>
+</g>
+<g opacity="0.13">
+<rect x="970" y="120" width="210" height="180" rx="8" fill="#1F4E8C" stroke="none" stroke-width="1.5"/>
+<rect x="1050" y="150" width="116" height="84" rx="4" fill="#0B0F14" stroke="none" stroke-width="1.5"/>
+<text x="1108" y="192" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#8FE3FF">NILOGUARD</text>
+<text x="1108" y="262" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#FFFFFF">OLED</text>
+<polyline points="970,150 720,150" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,150 720,150" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="922" cy="150" r="14" fill="#FFFFFF" stroke="#1E6FD0" stroke-width="3"/>
+<text x="922" y="150" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">5</text>
+<text x="980" y="150" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">SCL</text>
+<polyline points="970,190 855,190" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,190 855,190" fill="none" stroke="#E08A00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="855" cy="190" r="9" fill="#E08A00" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="922" cy="190" r="14" fill="#FFFFFF" stroke="#E08A00" stroke-width="3"/>
+<text x="922" y="190" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">6</text>
+<text x="980" y="190" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">VCC</text>
+<polyline points="970,230 810,230" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,230 810,230" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="810" cy="230" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="922" cy="230" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="922" y="230" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">7</text>
+<text x="980" y="230" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">GND</text>
+<polyline points="970,270 720,270" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,270 720,270" fill="none" stroke="#0F8A4C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="922" cy="270" r="14" fill="#FFFFFF" stroke="#0F8A4C" stroke-width="3"/>
+<text x="922" y="270" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">8</text>
+<text x="980" y="270" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">SDA</text>
+</g>
+<g opacity="0.13">
+<rect x="60" y="405" width="210" height="140" rx="8" fill="#2E7D4F" stroke="none" stroke-width="1.5"/>
+<circle cx="135" cy="475" r="50" fill="#F4F4EF" stroke="#C8C8C0" stroke-width="2"/>
+<text x="135" y="475" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#222222">PIR</text>
+<polyline points="270,430 385,430" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,430 385,430" fill="none" stroke="#D93030" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="385" cy="430" r="9" fill="#D93030" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="318" cy="430" r="14" fill="#FFFFFF" stroke="#D93030" stroke-width="3"/>
+<text x="318" y="430" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">9</text>
+<text x="260" y="430" text-anchor="end" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">VCC</text>
+<polyline points="270,470 520,470" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,470 520,470" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="318" cy="470" r="14" fill="#FFFFFF" stroke="#1E6FD0" stroke-width="3"/>
+<text x="318" y="470" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">10</text>
+<text x="260" y="470" text-anchor="end" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">OUT</text>
+<polyline points="270,510 430,510" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,510 430,510" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="430" cy="510" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="318" cy="510" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="318" y="510" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">11</text>
+<text x="260" y="510" text-anchor="end" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">GND</text>
+</g>
+<g opacity="0.13">
+<rect x="60" y="195" width="210" height="190" rx="8" fill="#1F4E8C" stroke="none" stroke-width="1.5"/>
+<rect x="118" y="215" width="92" height="110" rx="4" fill="#4FA3E0" stroke="none" stroke-width="1.5"/>
+<text x="164" y="270" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#0B2A4A">RELAY</text>
+<rect x="68" y="215" width="42" height="110" rx="4" fill="#2E9E5B" stroke="none" stroke-width="1.5"/>
+<text x="89" y="235" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#FFFFFF">NO</text>
+<text x="89" y="270" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#FFFFFF">COM</text>
+<text x="89" y="305" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#FFFFFF">NC</text>
+<text x="60" y="176" text-anchor="start" dominant-baseline="central" font-size="15" font-weight="bold" fill="#B00020">NO, COM, NC: kosongkan</text>
+<polyline points="270,230 385,230" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,230 385,230" fill="none" stroke="#D93030" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="385" cy="230" r="9" fill="#D93030" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="318" cy="230" r="14" fill="#FFFFFF" stroke="#D93030" stroke-width="3"/>
+<text x="318" y="230" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">12</text>
+<text x="262" y="230" text-anchor="end" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">VCC</text>
+<polyline points="270,270 430,270" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,270 430,270" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="430" cy="270" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="318" cy="270" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="318" y="270" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">13</text>
+<text x="262" y="270" text-anchor="end" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">GND</text>
+<polyline points="270,310 520,310" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,310 520,310" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="318" cy="310" r="14" fill="#FFFFFF" stroke="#1E6FD0" stroke-width="3"/>
+<text x="318" y="310" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">14</text>
+<text x="262" y="310" text-anchor="end" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">IN1</text>
+<polyline points="270,350 520,350" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="270,350 520,350" fill="none" stroke="#0F8A4C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="318" cy="350" r="14" fill="#FFFFFF" stroke="#0F8A4C" stroke-width="3"/>
+<text x="318" y="350" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">15</text>
+<text x="262" y="350" text-anchor="end" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">IN2</text>
+</g>
+<g opacity="0.13">
+<polyline points="970,350 720,350" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,350 720,350" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="922" cy="350" r="14" fill="#FFFFFF" stroke="#1E6FD0" stroke-width="3"/>
+<text x="922" y="350" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">16</text>
+<polyline points="960,350 1080,350" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="960,350 1080,350" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="975" y="336" width="66" height="28" rx="5" fill="#EBD3A4" stroke="#9A7B3F" stroke-width="1.5"/>
+<text x="1008" y="350" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">1 kΩ</text>
+<path d="M1080 328 H1118 A22 22 0 0 1 1118 372 H1080 Z" fill="#F7B5B5" stroke="#C43C3C" stroke-width="2"/>
+<text x="1106" y="350" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">LED</text>
+<polyline points="1140,350 1165,350 1165,400 810,400" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="1140,350 1165,350 1165,400 810,400" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="810" cy="400" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="922" cy="400" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="922" y="400" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">17</text>
+<text x="1074" y="318" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="normal" fill="#222222">kaki panjang (+)</text>
+<text x="1174" y="374" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#222222">kaki</text>
+<text x="1174" y="390" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="normal" fill="#222222">pendek (-)</text>
+</g>
+<g opacity="1">
+<rect x="970" y="484" width="130" height="84" rx="8" fill="#3A3F44" stroke="none" stroke-width="1.5"/>
+<circle cx="1062" cy="527" r="28" fill="#D93030"/>
+<text x="1112" y="527" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#222222">TOMBOL</text>
+<polyline points="970,510 720,510" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,510 720,510" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="922" cy="510" r="14" fill="#FFFFFF" stroke="#1E6FD0" stroke-width="3"/>
+<text x="922" y="510" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">18</text>
+<text x="984" y="510" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">A</text>
+<polyline points="970,546 810,546" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,546 810,546" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="810" cy="546" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="922" cy="546" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="922" y="546" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">19</text>
+<text x="984" y="546" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#FFFFFF">B</text>
+</g>
+<g opacity="0.13">
+<rect x="970" y="578" width="150" height="140" rx="8" fill="#2B2B2B" stroke="none" stroke-width="1.5"/>
+<circle cx="1078" cy="648" r="32" fill="#4A4A4A" stroke="#777777" stroke-width="2"/>
+<text x="1132" y="648" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="bold" fill="#222222">TSOP</text>
+<polyline points="970,590 720,590" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,590 720,590" fill="none" stroke="#1E6FD0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="922" cy="590" r="14" fill="#FFFFFF" stroke="#1E6FD0" stroke-width="3"/>
+<text x="922" y="590" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">20</text>
+<text x="980" y="594" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">OUT</text>
+<polyline points="970,652 810,652" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,652 810,652" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="810" cy="652" r="9" fill="#222222" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="922" cy="652" r="14" fill="#FFFFFF" stroke="#222222" stroke-width="3"/>
+<text x="922" y="652" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">21</text>
+<text x="980" y="652" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">GND</text>
+<polyline points="970,700 855,700" fill="none" stroke="#FFFFFF" stroke-width="9"/><polyline points="970,700 855,700" fill="none" stroke="#E08A00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="855" cy="700" r="9" fill="#E08A00" stroke="#FFFFFF" stroke-width="2.5"/>
+<circle cx="922" cy="700" r="14" fill="#FFFFFF" stroke="#E08A00" stroke-width="3"/>
+<text x="922" y="700" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#222222">22</text>
+<text x="980" y="700" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#FFFFFF">VS</text>
+</g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4ZjczMWM1MC01ZjZjLTRmNzYtYTQwZC01ZjkyNWMyNjZmYzUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFVt1IrsopTtY6prrsBHsSYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2OWEyZTlmMi05Y2JkLTQ3NmMtOTU2OC0zNzRjNzMzYjg1M2FscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoymR0jspfFTg5JqhRm5fUvAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggsW+9hWGxIqTZuQWsuYS7wZYT8yMDdJ7FF3650mSKpX6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaO6vjIfoAS+EqMzbJ/Mf61QAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEGdT48oBFTMgfdS/qYCLWPB+I+WKMXdKvgNRZ7XXlEfZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GV4MZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjhmNzMxYzUwLTVmNmMtNGY3Ni1hNDBkLTVmOTI1YzI2NmZjNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmI4MTZjZDZmLTgxZTUtNDk2OS05Mzk1LTVkZDUwNTI3MTAyNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCxb72FYbEipNm5Bay5hLvBlhPzIwN0nsUXfrnSZIqlfqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg3pC3H55UHm7SMpl0sm/+m+MqDlGSx+YZttMShqlvUwmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggid42dnlmNoQLDNzNX26oUmrSxH0gliDiEcfRDQdS6hp0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJ5D/dhtQzwEPPCsFql5nFpjSvgqIo6vdvn9bssl21wzohhSwMmjYo0ufAX1xBGbRwPhEUTH480bliPCt0c/xSc=</c2pa:manifest></metadata></svg>
