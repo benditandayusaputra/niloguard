@@ -13,6 +13,7 @@ export interface DeviceData {
   distance_cm: number | null;
   ac_on?: boolean | null;
   ac_fault?: boolean | null;
+  ir_block?: boolean | null;
   loads?: Record<string, boolean> | null;
   decided_by?: 'ai' | 'lokal' | null;
   ir_learned: boolean | null;
@@ -41,7 +42,8 @@ export type CommandKey =
   | 'exhaust_fan'
   | 'dispenser'
   | 'workstation'
-  | 'ac_fault';
+  | 'ac_fault'
+  | 'ir_block';
 
 export interface DeviceAi {
   appliances: Array<{ id: CommandKey; name: string; on: boolean; confidence: number; watts: number }>;

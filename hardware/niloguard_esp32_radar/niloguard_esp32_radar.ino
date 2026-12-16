@@ -210,6 +210,7 @@ void meterOnIrSent() {}
 void meterOnReturn() {}
 void handleSimKey(char) {}
 void addLoadState(JsonDocument &) {}
+bool takeIrRetry() { return false; }
 void applyCommand(const char *, bool) {}
 bool lampActive() { return zonesOn; }
 bool acActive() { return false; }
@@ -247,6 +248,14 @@ constexpr uint32_t SIM_AC_DELAY_MS = 2000;  // jeda AC mati setelah kode IR diki
 
 bool     simAcFault   = false;  // AC boros: daya naik 28%, faktor daya turun
 bool     simIrBlocked = false;
+bool     irRetryAsked = false;  // jalur IR baru dibuka, coba kirim OFF sekali lagi
+
+void setIrBlocked(bool blocked) {
+  if (simIrBlocked && !blocked) irRetryAsked = true;
+  simIrBlocked = blocked;
+  Serial.printf("[SIM] jalur IR %s\n", blocked ? "terhalang" : "bebas");
+}
+
 bool     simAcOffDue  = false;
 uint32_t simAcOffAt   = 0;
 
@@ -274,10 +283,20 @@ void meterOnReturn() {
 }
 
 // Perintah dari dashboard.
+bool takeIrRetry() {
+  bool asked = irRetryAsked;
+  irRetryAsked = false;
+  return asked;
+}
+
 void applyCommand(const char *key, bool on) {
   Serial.printf("[WEB] %s -> %s\n", key, on ? "ON" : "OFF");
   if (strcmp(key, "ac_fault") == 0) {
     simAcFault = on;
+    return;
+  }
+  if (strcmp(key, "ir_block") == 0) {
+    setIrBlocked(on);
     return;
   }
   if (strcmp(key, acLoad.key) == 0) {
@@ -293,6 +312,7 @@ void applyCommand(const char *key, bool on) {
 void addLoadState(JsonDocument &doc) {
   doc["ac_on"] = acActive();
   doc["ac_fault"] = simAcFault;
+  doc["ir_block"] = simIrBlocked;
   for (const Load &l : loads) doc["loads"][l.key] = loadActive(l);
 }
 
@@ -300,8 +320,7 @@ void handleSimKey(char c) {
   if (c == 'a') {
     setAc(!acLoad.on);
   } else if (c == 'h') {
-    simIrBlocked = !simIrBlocked;
-    Serial.printf("[SIM] jalur IR %s\n", simIrBlocked ? "terhalang" : "bebas");
+    setIrBlocked(!simIrBlocked);
   }
 }
 
@@ -690,12 +709,14 @@ void stepFsm(bool present, const Reading &m, uint32_t now) {
           sendIrOff();
         } else {
           Serial.println("[CEK] AC tidak merespons, kemungkinan sinyal terhalang");
+          takeIrRetry();  // buang permintaan lama
           enter(State::IrFailed);
         }
       }
       break;
     case State::IrFailed:
       if (judgeAc(m.p >= acOnW, stateSince, now) == Ac::Off) enter(State::Saved);
+      else if (takeIrRetry()) fireIr(m.p);
       break;
   }
 }

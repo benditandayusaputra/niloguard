@@ -44,6 +44,7 @@ class DeviceSyncRequest(BaseModel):
     distance_cm: Optional[int] = None
     ac_on: Optional[bool] = None
     ac_fault: Optional[bool] = None
+    ir_block: Optional[bool] = None
     loads: Optional[Dict[str, bool]] = None
     decided_by: Optional[str] = None
     last_cmd: Optional[int] = None
@@ -62,7 +63,7 @@ class DeviceSyncRequest(BaseModel):
 
 
 class DeviceCommandRequest(BaseModel):
-    key: Literal["ac_split", "fridge", "led_lights", "exhaust_fan", "dispenser", "workstation", "ac_fault"]
+    key: Literal["ac_split", "fridge", "led_lights", "exhaust_fan", "dispenser", "workstation", "ac_fault", "ir_block"]
     on: bool
 
 

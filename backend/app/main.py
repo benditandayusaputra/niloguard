@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Any, Dict, Optional, Set
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
@@ -56,6 +58,7 @@ class ConnectionManager:
 
 sim = NiloGuardSimulation(tick_dt=0.25)
 manager = ConnectionManager()
+ROBUSTNESS_FILE = Path(__file__).with_name("robustness.json")
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "")
 history = History(os.environ.get("DATA_DIR"))
 notifier = Notifier(history, contact=PUBLIC_URL or "mailto:niloguard@localhost")
@@ -220,6 +223,12 @@ def get_usage(start: Annotated[float, Query(ge=0)], end: Annotated[float, Query(
     if not 0 < end - start <= MAX_SPAN_S:
         raise HTTPException(status_code=422, detail="Rentang waktu tidak valid")
     return history.query(start, end, [a.id for a in device.ai.apps])
+
+
+@app.get("/api/ai/robustness")
+def get_robustness() -> Dict[str, Any]:
+    """Hasil scripts/uji_ketahanan.py. Dihitung di luar server karena butuh beberapa menit."""
+    return json.loads(ROBUSTNESS_FILE.read_text(encoding="utf-8"))
 
 
 @app.get("/api/push/key")

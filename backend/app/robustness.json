@@ -1,0 +1,43 @@
+{
+  "rooms": 400,
+  "source": "simulasi",
+  "cases": [
+    {
+      "name": "Sama seperti data latih",
+      "f1": 100.0,
+      "ac_correct": 100.0,
+      "alarm": 0.0
+    },
+    {
+      "name": "Tegangan PLN 200 sampai 240 V",
+      "f1": 100.0,
+      "ac_correct": 100.0,
+      "alarm": 0.0
+    },
+    {
+      "name": "Daya alat bergeser 5%",
+      "f1": 99.4,
+      "ac_correct": 100.0,
+      "alarm": 0.5
+    },
+    {
+      "name": "Daya alat bergeser 10%",
+      "f1": 95.4,
+      "ac_correct": 100.0,
+      "alarm": 7.0
+    },
+    {
+      "name": "Daya bergeser 10% dan tegangan berubah",
+      "f1": 95.2,
+      "ac_correct": 100.0,
+      "alarm": 6.8
+    },
+    {
+      "name": "Ada alat asing 60 W yang belum dikenal",
+      "f1": 88.7,
+      "ac_correct": 100.0,
+      "alarm": 9.2
+    }
+  ],
+  "fault_detected": 84.2
+}

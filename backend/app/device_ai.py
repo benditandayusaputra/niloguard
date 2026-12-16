@@ -32,9 +32,18 @@ def _signature(app: AppliancePhysics) -> tuple[float, float]:
     return p, app.reactive_sign * p * math.tan(math.acos(min(0.9999, app.power_factor)))
 
 
+V_NOMINAL = 220.0
+V_MIN = 100.0  # di bawah ini tegangan dianggap salah baca, jangan dipakai menyetarakan
+
+
 def pzem_features(v: float, i: float, p: float) -> np.ndarray:
-    """P, |Q|, PF. Tanda Q tidak bisa diketahui dari PZEM-004T."""
-    s = v * i
+    """P, |Q|, PF yang disetarakan ke 220 V. Tanda Q tidak bisa diketahui dari PZEM-004T.
+
+    Daya beban resistif dan motor naik turun mengikuti kuadrat tegangan. Tanpa penyetaraan,
+    tegangan PLN yang turun terlihat seperti ada alat yang mati.
+    """
+    k = (V_NOMINAL / v) ** 2 if v > V_MIN else 1.0
+    s, p = v * i * k, p * k
     q = math.sqrt(max(s * s - p * p, 0.0))
     return np.array([p, q, p / s if s > 1 else 1.0])
 
@@ -104,12 +113,12 @@ class DeviceAI:
 
     def _observe(self, v: float, i: float, p: float, fsm_state: Optional[str]) -> None:
         feats = pzem_features(v, i, p)
-        before = float(np.mean([w[0] for w in self._window])) if self._window else p
+        before = float(np.mean([w[3] for w in self._window])) if self._window else p
         if self._window and abs(p - before) >= EVENT_W:
             self._window.clear()  # daya berubah: jangan campur dengan kondisi lama
-        self._window.append(feats)
-        x = np.mean(self._window, axis=0)
-        self._p = float(x[0])
+        self._window.append(np.append(feats, p))  # daya asli ikut disimpan untuk ditampilkan
+        mean = np.mean(self._window, axis=0)
+        x, self._p = mean[:3], float(mean[3])
 
         t0 = time.perf_counter()
         proba = np.array([c[0][1] for c in self.model.predict_proba(x.reshape(1, -1))])

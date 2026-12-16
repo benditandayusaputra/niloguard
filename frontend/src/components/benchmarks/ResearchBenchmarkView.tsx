@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import type { BenchmarkReport, ThemeMode } from '../../types/telemetry';
+import { RobustnessTable } from './RobustnessTable';
 
 interface ResearchBenchmarkViewProps {
   benchmarks: BenchmarkReport | null;
@@ -124,7 +125,7 @@ export const ResearchBenchmarkView: React.FC<ResearchBenchmarkViewProps> = ({
           <div>
             <h2 className="text-base font-bold m-0">Hasil Pengujian 24 Jam &amp; Dampak Penghematan</h2>
             <p className="text-xs mt-1 m-0" style={{ color: 'var(--ink-secondary)' }}>
-              Arahkan kursor ke grafik 24 jam untuk melihat perbandingan daya per jam. Data siap diekspor untuk Proposal BAB III.
+              Semua angka di halaman ini hasil simulasi, belum dari beban listrik nyata. Arahkan kursor ke grafik untuk melihat daya per jam.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -151,6 +152,8 @@ export const ResearchBenchmarkView: React.FC<ResearchBenchmarkViewProps> = ({
             </button>
           </div>
         </div>
+
+        <RobustnessTable />
 
         {/* 3 VISUAL RADIAL KPI CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -179,7 +182,7 @@ export const ResearchBenchmarkView: React.FC<ResearchBenchmarkViewProps> = ({
               label={`${(nilm_evaluation.macro_f1 * 100).toFixed(1)}%`}
             />
             <div>
-              <div className="text-xs font-bold">Akurasi AI Mengenali Alat</div>
+              <div className="text-xs font-bold">AI Simulasi 3D Mengenali Alat</div>
               <div className="font-mono-tech text-lg font-bold mt-0.5" style={{ color: 'var(--accent-cobalt)' }}>
                 Error ±{nilm_evaluation.overall_mae_watts} W
               </div>
@@ -356,9 +359,9 @@ export const ResearchBenchmarkView: React.FC<ResearchBenchmarkViewProps> = ({
           </div>
 
           <div className="panel-card p-5 lg:col-span-7">
-            <h3 className="text-sm font-bold m-0">Akurasi AI per Perangkat (Held-Out Test Set)</h3>
+            <h3 className="text-sm font-bold m-0">Akurasi AI Simulasi 3D per Perangkat</h3>
             <p className="text-xs mt-1 mb-4" style={{ color: 'var(--ink-secondary)' }}>
-              Hasil evaluasi objektif pada {nilm_evaluation.test_samples} jendela uji terpisah (F1-Score &amp; MAE Watt).
+              Diuji pada {nilm_evaluation.test_samples} jendela data simulasi terpisah (F1-Score &amp; MAE Watt).
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">

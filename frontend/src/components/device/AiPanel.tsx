@@ -112,8 +112,21 @@ const Appliances: React.FC<{ ai: DeviceAi; d: DeviceData; connected: boolean }> 
   );
 };
 
-const Verify: React.FC<{ ai: DeviceAi; d: DeviceData }> = ({ ai, d }) => {
+const TestButton: React.FC<{ label: string; disabled: boolean; onClick: () => void }> = ({ label, disabled, onClick }) => (
+  <button
+    type="button"
+    disabled={disabled}
+    onClick={onClick}
+    className="mt-2.5 w-full py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+    style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-primary)', border: '1px solid var(--border-hairline)' }}
+  >
+    {label}
+  </button>
+);
+
+const Verify: React.FC<{ ai: DeviceAi; d: DeviceData; connected: boolean }> = ({ ai, d, connected }) => {
   const v = ai.verify;
+  const blocked = d.ir_block === true;
   const result = {
     menunggu: { text: 'AC masih menyala, menunggu daya turun', color: 'var(--accent-amber)' },
     berhasil: { text: 'Terbukti, AC sudah mati', color: 'var(--accent-emerald)' },
@@ -140,6 +153,16 @@ const Verify: React.FC<{ ai: DeviceAi; d: DeviceData }> = ({ ai, d }) => {
           Setelah ESP32 mengirim AC OFF, AI mengecek dari daya total apakah AC benar mati.
         </p>
       )}
+      {blocked && (
+        <p className="text-xs font-semibold m-0 mt-1.5" style={{ color: 'var(--accent-amber)' }}>
+          Uji aktif: sinyal IR sedang dihalangi.
+        </p>
+      )}
+      <TestButton
+        label={blocked ? 'Buka lagi jalur IR' : 'Uji: halangi sinyal IR'}
+        disabled={!connected || typeof d.ir_block !== 'boolean'}
+        onClick={() => sendDeviceCommand('ir_block', !blocked)}
+      />
     </Section>
   );
 };
@@ -157,15 +180,11 @@ const Anomaly: React.FC<{ ai: DeviceAi; d: DeviceData; connected: boolean }> = (
           ? `Terdeteksi, selisih ${residual_w > 0 ? '+' : ''}${Math.round(residual_w)} W dari pola normal. Periksa AC.`
           : 'Pola daya normal.'}
       </p>
-      <button
-        type="button"
+      <TestButton
+        label={fault ? 'Kembalikan AC ke normal' : 'Uji: buat AC jadi boros'}
         disabled={!connected || !(d.loads?.ac_split || fault)}
         onClick={() => sendDeviceCommand('ac_fault', !fault)}
-        className="mt-2.5 w-full py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-        style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-primary)', border: '1px solid var(--border-hairline)' }}
-      >
-        {fault ? 'Kembalikan AC ke normal' : 'Uji: buat AC jadi boros'}
-      </button>
+      />
     </Section>
   );
 };
@@ -219,7 +238,7 @@ export const AiPanel: React.FC<{ snapshot: DeviceSnapshot; d: DeviceData }> = ({
       </Section>
 
       <Appliances ai={ai} d={d} connected={connected} />
-      <Verify ai={ai} d={d} />
+      <Verify ai={ai} d={d} connected={connected} />
       <Anomaly ai={ai} d={d} connected={connected} />
 
       <Section title="Perkiraan hemat">

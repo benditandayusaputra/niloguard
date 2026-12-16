@@ -86,3 +86,24 @@ def test_ai_disabled_for_real_meter(ai: DeviceAI) -> None:
     req.meter_source = "pzem"
     store.update(req, None)
     assert store.reply(0)["ai"] is None and store.snapshot()["ai"] is None
+
+
+@pytest.mark.parametrize("volt", [200.0, 240.0])
+def test_mains_voltage_change_is_not_mistaken_for_a_switch(ai: DeviceAI, volt: float) -> None:
+    ai.reset()
+    v, i, p = meter(ai, BASE)
+    ai.observe(v, i, p, "PANTAU")
+    k = (volt / 220.0) ** 2
+    ai.observe(volt, round(i * volt / 220.0, 3), round(p * k, 1), "PANTAU")
+    snap = ai.snapshot()
+    assert recognized(ai) == BASE
+    assert snap["anomaly"]["detected"] is False
+
+
+def test_watts_shown_stay_as_measured(ai: DeviceAI) -> None:
+    ai.reset()
+    v, i, p = meter(ai, {"fridge", "ac_split"})
+    k = (240.0 / 220.0) ** 2
+    ai.observe(240.0, round(i * 240 / 220, 3), round(p * k, 1), "LEPAS ZONA")
+    ai.observe(240.0, round(i * 240 / 220, 3), round(p * k, 1), "CEK IR")
+    assert ai.snapshot()["verify"]["before_w"] == round(p * k)
