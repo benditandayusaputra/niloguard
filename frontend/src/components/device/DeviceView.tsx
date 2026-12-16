@@ -226,9 +226,14 @@ const StatusStrip: React.FC<{ d: DeviceData }> = ({ d }) => {
 
 const EventLog: React.FC<{ events: DeviceEvent[] }> = ({ events }) => (
   <section className="panel-card p-4">
-    <h3 className="text-sm font-bold m-0" style={{ color: 'var(--ink-primary)' }}>
-      Riwayat alat
-    </h3>
+    <div className="flex items-baseline justify-between gap-3">
+      <h3 className="text-sm font-bold m-0" style={{ color: 'var(--ink-primary)' }}>
+        Riwayat alat
+      </h3>
+      <a href="#log" className="text-[13px] font-semibold" style={{ color: 'var(--accent-cobalt)' }}>
+        Lihat semua
+      </a>
+    </div>
     <ul className="list-none p-0 m-0 mt-2">
       {events.map((e) => (
         <li key={e.id} className="flex items-baseline gap-3 py-1.5 text-sm">

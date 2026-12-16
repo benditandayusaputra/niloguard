@@ -78,7 +78,7 @@ const rupiah = (wh: number): string => {
 
 const bucketName = (s: number) => (s >= 86400 ? 'hari' : s >= 3600 ? `${s / 3600} jam` : s >= 60 ? `${s / 60} menit` : `${s} detik`);
 
-const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
+export const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button
     type="button"
     aria-pressed={active}

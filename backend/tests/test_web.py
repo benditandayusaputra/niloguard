@@ -92,7 +92,7 @@ def test_notice_when_room_empties_and_person_returns():
     off = {**ALL_ON, "led_lights": False, "workstation": False}
     store.update(payload(fsm_state="LEPAS ZONA", zones_on=False, loads=off, p_watts=867.0, i_rms=4.6), None)
     msg = render(notices[0], {"led_lights"})
-    assert msg == {"title": "Lampu LED mati", "body": "Dimatikan otomatis, ruangan kosong. Daya sekarang 867 W.", "tag": "led_lights"}
+    assert msg == {"title": "Lampu LED mati", "body": "Dimatikan otomatis, ruangan kosong. Yang menyala sekarang: AC Split dan Kulkas Lab. Daya sekarang 867 W.", "tag": "led_lights"}
     assert render(notices[0], {"fridge"}) is None
     store.update(payload(), None)
     both = render([n for n in notices if n.changes][1], {"led_lights", "workstation"})
@@ -210,4 +210,41 @@ def test_stale_power_is_not_mentioned():
     off = {**ALL_ON, "led_lights": False, "workstation": False}
     store.update(payload(fsm_state="LEPAS ZONA", zones_on=False, loads=off), None)  # daya masih angka lama
     assert notices[0].watts is None
-    assert store.snapshot()["notices"][0]["body"] == "Dimatikan otomatis, ruangan kosong."
+    assert store.snapshot()["notices"][0]["body"] == "Dimatikan otomatis, ruangan kosong. Yang menyala sekarang: AC Split dan Kulkas Lab."
+
+
+def test_log_keeps_every_switch_with_its_cause():
+    h = History()
+    store, clock, _ = store_with(h)
+    store.update(payload(), None)
+    store.send_command("fridge", False)
+    store.reply(0)
+    clock.t += 1
+    store.update(payload(loads={**ALL_ON, "fridge": False}, last_cmd=1), None)
+    store.reply(1)
+    clock.t += 1
+    off = {k: False for k in ALL_ON}
+    store.update(payload(fsm_state="LEPAS ZONA", zones_on=False, ac_on=False, occupancy_mode="vacant", loads=off, last_cmd=1), None)
+    clock.t += 20
+    store.tick()
+    rows = [(r["kind"], r["text"], r["detail"]) for r in h.logs()["items"]]
+    assert ("mati", "Kulkas Lab mati", "Lewat web") in rows
+    assert ("mati", "AC Split mati", "Otomatis, ruangan kosong") in rows
+    assert ("orang", "Tidak ada orang terdeteksi", "") in rows
+    assert rows[0] == ("masalah", "ESP32 terputus", "")
+    assert [r["text"] for r in h.logs(["mati"])["items"]].count("AC Split mati") == 1
+    assert not any("Zona" in t or "Kipas/AC" in t for _, t, _ in rows)
+
+
+def test_log_pages_and_filters():
+    h = History()
+    for i in range(5):
+        h.add_log("nyala" if i % 2 else "mati", "info", f"k{i}", now=1000.0 + i)
+    first = h.logs(limit=2)
+    assert [r["text"] for r in first["items"]] == ["k4", "k3"] and first["more"]
+    rest = h.logs(before=first["items"][-1]["id"], limit=10)
+    assert [r["text"] for r in rest["items"]] == ["k2", "k1", "k0"] and not rest["more"]
+    assert [r["text"] for r in h.logs(["nyala"], start=1002, end=1004)["items"]] == ["k3"]
+    client = TestClient(main.app)
+    assert client.get("/api/log?kind=mati&kind=nyala&limit=5").status_code == 200
+    assert client.get("/api/log?kind=lain").status_code == 422

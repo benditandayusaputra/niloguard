@@ -8,7 +8,7 @@ import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Any, Dict, Optional, Set
+from typing import Annotated, Any, Dict, List, Literal, Optional, Set
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -223,6 +223,18 @@ def get_usage(start: Annotated[float, Query(ge=0)], end: Annotated[float, Query(
     if not 0 < end - start <= MAX_SPAN_S:
         raise HTTPException(status_code=422, detail="Rentang waktu tidak valid")
     return history.query(start, end, [a.id for a in device.ai.apps])
+
+
+@app.get("/api/log")
+def get_log(
+    kind: Annotated[List[Literal["nyala", "mati", "orang", "masalah", "sistem"]], Query()] = [],
+    start: Annotated[float, Query(ge=0)] = 0,
+    end: Annotated[Optional[float], Query(ge=0)] = None,
+    before: Annotated[Optional[int], Query(ge=1, le=2**62)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> Dict[str, Any]:
+    """Riwayat kejadian alat asli, terbaru lebih dulu."""
+    return history.logs(kind, start, end, before, limit)
 
 
 @app.get("/api/ai/robustness")

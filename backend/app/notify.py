@@ -59,7 +59,8 @@ class Notice:
     """Satu kejadian. `changes` disaring per pelanggan, `problem` hanya untuk topik masalah."""
 
     changes: Sequence[Tuple[str, str, bool]] = field(default_factory=list)  # (id, nama, menyala)
-    reason: Optional[Literal["kosong", "kembali"]] = None
+    reason: Optional[Literal["kosong", "kembali", "web"]] = None
+    still_on: Sequence[str] = ()  # semua alat yang menyala setelah perubahan
     watts: Optional[float] = None
     problem: Optional[Tuple[str, str]] = None  # (judul, isi)
     solved: bool = False  # kabar baik di topik masalah, misalnya alat tersambung lagi
@@ -90,8 +91,9 @@ def render(notice: Notice, topics: set[str]) -> Optional[Dict[str, str]]:
     on = [name for _, name, is_on in mine if is_on]
     off = [name for _, name, is_on in mine if not is_on]
     title = ", ".join(([f"{_names(off)} mati"] if off else []) + ([f"{_names(on)} menyala"] if on else []))
-    lead = {"kosong": "Dimatikan otomatis, ruangan kosong. ", "kembali": "Ada orang lagi. "}.get(notice.reason or "", "")
-    body = lead + (f"Daya sekarang {round(notice.watts)} W." if notice.watts is not None else "")
+    lead = {"kosong": "Dimatikan otomatis, ruangan kosong. ", "kembali": "Ada orang lagi. ", "web": "Diatur lewat web. "}.get(notice.reason or "", "")
+    now_on = f"Yang menyala sekarang: {_names(notice.still_on)}. " if notice.still_on else "Semua alat mati. "
+    body = lead + now_on + (f"Daya sekarang {round(notice.watts)} W." if notice.watts is not None else "")
     return {"title": title, "body": body.strip(), "tag": "-".join(sorted(c[0] for c in mine))}
 
 

@@ -12,6 +12,7 @@ import {
   Flame,
   Moon,
   Radio,
+  ScrollText,
   ShieldAlert,
   Sun,
   UserCheck,
@@ -29,6 +30,7 @@ import { ControlDock } from './components/controls/ControlDock';
 import { DeviceView } from './components/device/DeviceView';
 import { NoticeToasts } from './components/device/NoticeToasts';
 import { UsageView } from './components/usage/UsageView';
+import { LogView } from './components/log/LogView';
 import { NotifyDialog } from './components/access/NotifyDialog';
 import { PinDialog } from './components/access/PinDialog';
 import { HardwareWorkbenchView } from './components/workbench/HardwareWorkbenchView';
@@ -129,7 +131,7 @@ function getLiveStory(t: TelemetryPacket): {
   };
 }
 
-const TAB_IDS: StudioTab[] = ['twin3d', 'device', 'usage', 'workbench', 'nilm', 'circuit', 'benchmarks'];
+const TAB_IDS: StudioTab[] = ['twin3d', 'device', 'usage', 'log', 'workbench', 'nilm', 'circuit', 'benchmarks'];
 
 // Tab disimpan di alamat (mis. /#device) supaya tetap sama setelah halaman di-refresh.
 function tabFromHash(): StudioTab {
@@ -169,6 +171,11 @@ export function App() {
     return () => window.removeEventListener('hashchange', syncTab);
   }, []);
 
+  useEffect(() => {
+    // Di HP baris tab bisa digeser, jadi tab yang aktif dibuat selalu terlihat.
+    document.querySelector('nav [aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [tab]);
+
   const handlePreset = (preset: DemoPresetId) => {
     setActivePreset(preset);
     applyPreset(preset);
@@ -181,6 +188,7 @@ export function App() {
     { id: 'twin3d', label: 'Simulasi 3D', Icon: Box },
     { id: 'device', label: 'Alat Real', Icon: Wifi },
     { id: 'usage', label: 'Pemakaian', Icon: ChartColumn },
+    { id: 'log', label: 'Log', Icon: ScrollText },
     { id: 'workbench', label: 'Enclosure & ESP32', Icon: CircuitBoard },
     { id: 'nilm', label: 'Cara Kerja AI', Icon: Waves },
     { id: 'circuit', label: 'Skematik CAD', Icon: Cpu },
@@ -275,7 +283,7 @@ export function App() {
             <div className="text-sm font-bold tracking-tight" style={{ color: 'var(--ink-primary)' }}>
               NiloGuard AIoT
             </div>
-            <div className="text-[10.5px] hidden md:block" style={{ color: 'var(--ink-muted)' }}>
+            <div className="text-[10.5px] hidden md:block lg:hidden xl:block whitespace-nowrap" style={{ color: 'var(--ink-muted)' }}>
               Smart Building Digital Twin · BRC 2026
             </div>
           </div>
@@ -321,7 +329,7 @@ export function App() {
 
         {/* Right Live Watt Pill + Theme Toggle */}
         <div className="flex items-center gap-2.5">
-          {telemetry && tab !== 'device' && tab !== 'usage' && (
+          {telemetry && tab !== 'device' && tab !== 'usage' && tab !== 'log' && (
             <div
               title="Daya simulasi"
               className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono-tech text-xs font-bold"
@@ -360,6 +368,8 @@ export function App() {
           <DeviceView snapshot={device.snapshot} backend={device.backend} theme={theme} />
         ) : tab === 'usage' ? (
           <UsageView simulatedMeter={device.snapshot?.data?.meter_source !== 'pzem'} />
+        ) : tab === 'log' ? (
+          <LogView />
         ) : !telemetry ? (
           <div className="h-full flex items-center justify-center text-sm" style={{ color: 'var(--ink-muted)' }}>
             Menghubungkan ke mesin simulasi NiloGuard...

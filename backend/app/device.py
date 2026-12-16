@@ -20,6 +20,16 @@ MAX_GAP_S = OFFLINE_AFTER_S  # jeda lebih lama dari ini tidak dihitung sebagai p
 MAX_EVENTS = 50
 MAX_NOTICES = 10
 PLN_TARIFF_IDR_PER_KWH = 1444.70
+# Kalimat di halaman log. Panel alat tetap memakai nama status singkat dari ESP32.
+STATE_LOG = {
+    "PANTAU": ("sistem", "info", "Kembali memantau ruangan"),
+    "TENGGANG": ("sistem", "info", "Hitung mundur dimulai, ruangan kosong"),
+    "LEPAS ZONA": ("sistem", "info", "Relay memutus zona lampu"),
+    "CEK IR": ("sistem", "info", "Perintah AC OFF dikirim, AI mengecek daya"),
+    "HEMAT": ("sistem", "success", "Mode hemat aktif"),
+    "IR GAGAL": ("masalah", "danger", "AC tidak mau mati, perintah sudah dikirim ulang"),
+}
+REASON_LOG = {"kosong": "Otomatis, ruangan kosong", "kembali": "Otomatis, ada orang lagi", "web": "Lewat web"}
 SAVING_STATES = ("LEPAS ZONA", "CEK IR", "HEMAT", "IR GAGAL")
 
 OCCUPANCY_TEXT = {
@@ -100,6 +110,7 @@ class DeviceStore:
         self._notice_id = int(time.time())
         self._offline_notified = False
         self._anomaly_notified = False
+        self._verify_result: Optional[str] = None
         self._data: Optional[Dict[str, Any]] = None
         self._ip: Optional[str] = None
         self._last_at: Optional[float] = None
@@ -186,15 +197,34 @@ class DeviceStore:
                 (key, names[key], on) for key, on in after.items() if key in names and key in before and before[key] != on
             ]
             if changes:
-                reason = None
-                if new["fsm_state"] in SAVING_STATES and not any(on for _, _, on in changes):
+                reason: Optional[Literal["kosong", "kembali", "web"]] = None
+                if all(self._asked_from_web(key, on, new) for key, _, on in changes):
+                    reason = "web"
+                elif new["fsm_state"] in SAVING_STATES and not any(on for _, _, on in changes):
                     reason = "kosong"
                 elif old.get("zones_on") is False and new["zones_on"]:
                     reason = "kembali"
                 watts = new.get("p_watts") if self._power_followed(old, new, changes) else None
-                self._notify(changes=changes, reason=reason, watts=watts)
+                still_on = [name for key, name in names.items() if after.get(key)]
+                self._notify(changes=changes, reason=reason, watts=watts, still_on=still_on)
+                for key, name, on in changes:
+                    why = "web" if self._asked_from_web(key, on, new) else reason
+                    self._keep("nyala" if on else "mati", "info", f"{name} {'menyala' if on else 'mati'}", REASON_LOG.get(why or "", ""))
         if new["fsm_state"] == "IR GAGAL" and old.get("fsm_state") != "IR GAGAL":
             self._notify(problem=("AC tidak mau mati", "Perintah OFF sudah dikirim ulang. Cek AC di ruangan."))
+
+    def _asked_from_web(self, key: str, on: bool, new: Dict[str, Any]) -> bool:
+        cmd = self._commands.get(key)
+        return bool(cmd and cmd["on"] == on and cmd["id"] <= (new.get("last_cmd") or 0))
+
+    def _log_verify(self) -> None:
+        """Bukti dari AI bahwa AC benar mati, lengkap dengan daya sebelum dan sesudahnya."""
+        ai = self.ai.snapshot() if self._ai_usable() else None
+        verify = ai["verify"] if ai else None
+        result = verify["result"] if verify else None
+        if result == "berhasil" and self._verify_result != "berhasil":
+            self._keep("sistem", "success", "AI memastikan AC sudah mati", f"{verify['before_w']} W menjadi {verify['after_w']} W")
+        self._verify_result = result
 
     def _power_followed(self, old: Dict[str, Any], new: Dict[str, Any], changes: List[tuple[str, str, bool]]) -> bool:
         """ESP32 membaca daya sebelum relay bergerak, jadi data pertama bisa masih berisi daya lama."""
@@ -210,6 +240,7 @@ class DeviceStore:
         detected = bool(verdict and verdict["anomaly"])
         if detected and not self._anomaly_notified:
             self._notify(problem=("Pemakaian listrik tidak wajar", "Daya lebih tinggi dari pola normal. Periksa AC."))
+            self._keep("masalah", "danger", "Pemakaian listrik tidak wajar", "Daya lebih tinggi dari pola normal")
         self._anomaly_notified = detected
 
     def tick(self) -> None:
@@ -221,7 +252,15 @@ class DeviceStore:
             self._offline_notified = True
             self._notify(problem=("Alat terputus", "ESP32 berhenti mengirim data. Cek listrik dan WiFi-nya."))
 
-    def _log(self, level: str, text: str) -> None:
+    def _keep(self, kind: str, level: str, text: str, detail: str = "") -> None:
+        """Simpan ke halaman log. Tidak hilang saat server dijalankan ulang."""
+        if self._history:
+            self._history.add_log(kind, level, text, detail)
+
+    def _log(self, level: str, text: str, kind: Optional[str] = "sistem") -> None:
+        """Catat di panel alat. kind None berarti tidak ikut ke halaman log."""
+        if kind:
+            self._keep(kind, level, text)
         self._event_id += 1
         self._events.appendleft(
             {"id": self._event_id, "time": time.strftime("%H:%M:%S"), "level": level, "text": text}
@@ -230,7 +269,7 @@ class DeviceStore:
     def _refresh_online(self) -> None:
         if self._online and self._last_at is not None and self._clock() - self._last_at > OFFLINE_AFTER_S:
             self._online = False
-            self._log("danger", "ESP32 terputus")
+            self._log("danger", "ESP32 terputus", "masalah")
 
     def update(self, req: DeviceSyncRequest, ip: Optional[str]) -> None:
         self._refresh_online()
@@ -249,17 +288,21 @@ class DeviceStore:
         mode = new["occupancy_mode"]
         # Selama pemanasan PIR, "moving" hanya nilai aman bawaan, bukan deteksi.
         if mode and mode != old.get("occupancy_mode") and new["pir_ready"] is not False:
-            self._log("info", OCCUPANCY_TEXT[mode])
+            self._log("info", OCCUPANCY_TEXT[mode], "orang")
         if new["radar_ok"] is False and old.get("radar_ok") is not False:
-            self._log("danger", "Radar tidak mengirim data")
+            self._log("danger", "Radar tidak mengirim data", "masalah")
         elif new["radar_ok"] and old.get("radar_ok") is False:
             self._log("success", "Radar tersambung lagi")
         if new["zones_on"] is not None and old.get("zones_on") is not None and new["zones_on"] != old["zones_on"]:
-            self._log(*(("success", "Zona dinyalakan") if new["zones_on"] else ("warning", "Zona dimatikan")))
+            level, text = ("success", "Zona dinyalakan") if new["zones_on"] else ("warning", "Zona dimatikan")
+            self._log(level, text, None if new["loads"] else "sistem")  # dengan loads, tiap alat dicatat sendiri
         if new["ac_on"] is not None and old.get("ac_on") is not None and new["ac_on"] != old["ac_on"]:
-            self._log("info" if new["ac_on"] else "success", f"Kipas/AC {'menyala' if new['ac_on'] else 'mati'}")
+            self._log("info" if new["ac_on"] else "success", f"Kipas/AC {'menyala' if new['ac_on'] else 'mati'}",
+                      None if new["loads"] else ("nyala" if new["ac_on"] else "mati"))
         if new["fsm_state"] and new["fsm_state"] != old.get("fsm_state"):
-            self._log("danger" if new["fsm_state"] == "IR GAGAL" else "info", f"Status: {new['fsm_state']}")
+            self._log("danger" if new["fsm_state"] == "IR GAGAL" else "info", f"Status: {new['fsm_state']}", None)
+            if old:
+                self._keep(*STATE_LOG.get(new["fsm_state"], ("sistem", "info", f"Status: {new['fsm_state']}")))
 
         now = self._clock()
         was_online = self._online
@@ -275,6 +318,7 @@ class DeviceStore:
         self._record_usage(new, min(seconds, MAX_GAP_S), saved_w)
         if was_online:
             self._notify_changes(old, new)
+            self._log_verify()
             self._notify_anomaly()
         elif self._offline_notified:
             self._offline_notified = False

@@ -1,4 +1,4 @@
-"""Riwayat pemakaian listrik per alat dan langganan notifikasi, disimpan di SQLite."""
+"""Riwayat pemakaian listrik per alat, log kejadian, dan langganan notifikasi, disimpan di SQLite."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ FINE_KEEP_S = 6 * 3600
 WIB_OFFSET_S = 7 * 3600  # batas hari mengikuti WIB
 DAY_S = 86400
 MAX_SPAN_S = 366 * DAY_S
+LOG_KEEP_S = 90 * DAY_S
+LOG_MAX_ROWS = 50_000
 
 TOTAL_ID = "total"
 OTHER_ID = "other"  # daya siaga dan beban yang tidak dikenali
@@ -42,6 +44,9 @@ class History:
             CREATE TABLE IF NOT EXISTS usage(
                 res INTEGER, ts INTEGER, id TEXT, wh REAL, on_s REAL,
                 PRIMARY KEY(res, ts, id)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS log(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, kind TEXT, level TEXT, text TEXT, detail TEXT);
+            CREATE INDEX IF NOT EXISTS log_kind ON log(kind, id);
             CREATE TABLE IF NOT EXISTS subs(
                 endpoint TEXT PRIMARY KEY, sub TEXT, topics TEXT, created REAL);
             CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
@@ -99,6 +104,43 @@ class History:
             "totals": {k: {"wh": round(v["wh"], 3), "on_s": round(v["on_s"])} for k, v in totals.items()},
             "oldest": oldest,
         }
+
+    # ---------- Log kejadian ----------
+    def add_log(self, kind: str, level: str, text: str, detail: str = "", now: Optional[float] = None) -> None:
+        now = time.time() if now is None else now
+        with self._lock:
+            row = self._db.execute(
+                "INSERT INTO log(ts, kind, level, text, detail) VALUES(?,?,?,?,?)", (now, kind, level, text, detail)
+            ).lastrowid
+            if row and row % 200 == 0:
+                self._db.execute("DELETE FROM log WHERE ts < ? OR id <= ?", (now - LOG_KEEP_S, row - LOG_MAX_ROWS))
+
+    def logs(
+        self,
+        kinds: Sequence[str] = (),
+        start: float = 0,
+        end: Optional[float] = None,
+        before: Optional[int] = None,
+        limit: int = 50,
+    ) -> Dict[str, Any]:
+        """Kejadian terbaru lebih dulu. `before` adalah id terakhir di halaman sebelumnya."""
+        where, args = ["ts >= ?"], [start]
+        if end is not None:
+            where.append("ts < ?")
+            args.append(end)
+        if before is not None:
+            where.append("id < ?")
+            args.append(before)
+        if kinds:
+            where.append(f"kind IN ({','.join('?' * len(kinds))})")
+            args.extend(kinds)  # type: ignore[arg-type]
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT id, ts, kind, level, text, detail FROM log WHERE {' AND '.join(where)} ORDER BY id DESC LIMIT ?",
+                (*args, limit + 1),
+            ).fetchall()
+        keys = ("id", "ts", "kind", "level", "text", "detail")
+        return {"items": [dict(zip(keys, r)) for r in rows[:limit]], "more": len(rows) > limit}
 
     # ---------- Langganan notifikasi ----------
     def save_sub(self, sub: Dict[str, Any], topics: Sequence[str], limit: int) -> bool:

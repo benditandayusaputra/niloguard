@@ -2,7 +2,7 @@ export type OccupancyMode = 'moving' | 'static_seated' | 'vacant';
 export type ControlMode = 'auto' | 'manual';
 export type LoadCategory = 'resistive' | 'inductive' | 'smps';
 export type ThemeMode = 'daylight' | 'slate';
-export type StudioTab = 'twin3d' | 'device' | 'usage' | 'workbench' | 'nilm' | 'circuit' | 'benchmarks';
+export type StudioTab = 'twin3d' | 'device' | 'usage' | 'log' | 'workbench' | 'nilm' | 'circuit' | 'benchmarks';
 export type CameraPreset = 'isometric' | 'mcb_node' | 'ac_ir_loop' | 'mmwave_zone';
 
 export interface AppliancePrediction {
