@@ -57,3 +57,24 @@ cd frontend && pnpm exec tsc --noEmit && pnpm build
 - Versi sementara dengan PIR dan meter simulasi (firmware, rangkaian, panduan rakit): [`hardware/niloguard_esp32_pir/`](hardware/niloguard_esp32_pir/README.md)
 - Versi full dengan radar dan IR, PZEM menyusul: [`hardware/niloguard_esp32_radar/`](hardware/niloguard_esp32_radar/README.md)
 - Simulasi Wokwi siap tempel (`wokwi.com/projects/new/esp32`): `wokwi/diagram.json`, `wokwi/sketch.ino`, `wokwi/libraries.txt`
+
+## Web publik
+
+Live di https://niloguard.benditandayusaputra.io. Push ke `main` otomatis di-deploy ke VPS.
+
+| Fitur | Keterangan |
+| :--- | :--- |
+| Alat Real | Kondisi ESP32, bisa dibuka di HP. Mengendalikan alat perlu PIN |
+| Pemakaian | Grafik energi per alat, dengan filter rentang waktu dan alat |
+| Notifikasi | Ikon lonceng. Di iPhone, tambahkan web ke Layar Utama dulu |
+
+Variabel di server (tidak disimpan di repo). Tanpa variabel ini, misalnya saat dijalankan di laptop, kunci dan PIN tidak diminta.
+
+| Variabel | Fungsi |
+| :--- | :--- |
+| `DEVICE_KEY` | Harus sama dengan `DEVICE_KEY` di `config_wifi.h` |
+| `CONTROL_PIN` | PIN untuk menyalakan atau mematikan alat dari web |
+| `PUBLIC_URL` | Alamat web, sekaligus menyembunyikan IP rumah |
+| `DATA_DIR` | Folder database riwayat dan langganan notifikasi. Wajib volume tetap |
+
+Angka listrik masih dari meter virtual di ESP32, dan pembagian per alat adalah perkiraan AI dari daya total.

@@ -16,9 +16,9 @@ Ubah dua saklar di awal `niloguard_esp32_radar.ino` sesuai komponen yang sudah a
 | Bagian | Jalan di | Tugasnya |
 | :--- | :--- | :--- |
 | IoT | ESP32 | Membaca PIR atau radar, menggerakkan relay dan LED, mengirim data lewat WiFi tiap 1 detik, menjalankan perintah dari dashboard |
-| AI | Laptop (`backend/app/device_ai.py`) | Menebak alat yang menyala dari V, A, W, dan PF total saja, mengecek apakah AC benar mati, mendeteksi pemakaian tidak wajar |
+| AI | Server web atau laptop (`backend/app/device_ai.py`) | Menebak alat yang menyala dari V, A, W, dan PF total saja, mengecek apakah AC benar mati, mendeteksi pemakaian tidak wajar |
 
-Jawaban AI dikirim balik ke ESP32 dan menentukan langkah berikutnya: masuk `HEMAT` atau mengirim ulang kode OFF. Kalau laptop tidak menjawab, ESP32 memakai aturan ambang daya sendiri.
+Jawaban AI dikirim balik ke ESP32 dan menentukan langkah berikutnya: masuk `HEMAT` atau mengirim ulang kode OFF. Kalau server tidak menjawab, ESP32 memakai aturan ambang daya sendiri.
 
 Selama `PAKAI_PZEM 0`, angka listrik dihitung ESP32 dari sakelar alat di dashboard. AI tidak menerima posisi sakelar itu. Model dilatih dan diuji dengan data sintetis, jadi skornya belum menggambarkan akurasi di ruangan asli.
 
@@ -73,8 +73,16 @@ Titik bulat berarti tersambung ke jalur itu. Posisi pin mengikuti ESP32 DevKit V
 ## 2. Upload
 
 1. Pasang library: ld2410 (ncmreynolds) 0.2.2 (kalau memakai radar), IRremoteESP8266 2.9.0, ArduinoJson 7, Adafruit SSD1306.
-2. Salin `config_wifi.example.h` menjadi `config_wifi.h`, lalu isi nama WiFi, password, dan nama laptop. File ini tidak ikut ke GitHub.
+2. Salin `config_wifi.example.h` menjadi `config_wifi.h`, lalu isi nama WiFi, password, nama laptop, dan `DEVICE_KEY`. File ini tidak ikut ke GitHub.
 3. Buka `niloguard_esp32_radar.ino`, pilih **ESP32 Dev Module**, lalu upload. Serial Monitor 115200.
+
+### Ke mana data dikirim
+
+1. Ke web di internet (`CLOUD_URL`) lewat HTTPS. OLED menampilkan `Web ok`.
+2. Kalau dua kali gagal, pindah ke backend di laptop. OLED menampilkan `Laptop ok`.
+3. Web dicoba lagi tiap 10 detik, lalu dipakai lagi begitu internet pulih.
+
+`Server --` berarti keduanya tidak menjawab. Sensor, relay, dan LED tetap bekerja dengan aturan lokal. `[SYNC] web gagal, kode 401` di Serial Monitor berarti `DEVICE_KEY` tidak sama dengan yang di server.
 
 ## 3. Uji
 

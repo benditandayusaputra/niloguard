@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { askPin, controlToken } from './controlAccess';
 
 export interface DeviceData {
   occupancy_mode: 'moving' | 'static_seated' | 'vacant' | null;
@@ -60,6 +61,7 @@ export interface DeviceSnapshot {
   data: DeviceData | null;
   events: DeviceEvent[];
   ai?: DeviceAi | null;
+  public?: boolean;
   saved_wh?: number;
   saved_idr?: number;
 }
@@ -69,14 +71,20 @@ export type BackendStatus = 'loading' | 'ok' | 'down' | 'outdated';
 
 const POLL_MS = 1000;
 
-/** Perintah ke ESP32. Dijalankan alat pada pengiriman data berikutnya (sekitar 1 detik). */
+/**
+ * Perintah ke ESP32. Dijalankan alat pada pengiriman data berikutnya (sekitar 1 detik).
+ * Di server publik perlu PIN: jendela PIN dibuka sendiri lalu perintah diulang.
+ */
 export async function sendDeviceCommand(key: CommandKey, on: boolean): Promise<boolean> {
-  try {
-    const res = await fetch('/api/device/command', {
+  const send = () =>
+    fetch('/api/device/command', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Control-Token': controlToken() },
       body: JSON.stringify({ key, on }),
     });
+  try {
+    let res = await send();
+    if (res.status === 401 && (await askPin())) res = await send();
     return res.ok;
   } catch {
     return false;

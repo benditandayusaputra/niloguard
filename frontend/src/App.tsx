@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  ChartColumn,
   Box,
   CheckCircle2,
   CircuitBoard,
@@ -25,6 +26,9 @@ import type { CameraPreset, StudioTab, TelemetryPacket, ThemeMode } from './type
 import { RoomScene } from './components/twin3d/RoomScene';
 import { ControlDock } from './components/controls/ControlDock';
 import { DeviceView } from './components/device/DeviceView';
+import { UsageView } from './components/usage/UsageView';
+import { NotifyDialog } from './components/access/NotifyDialog';
+import { PinDialog } from './components/access/PinDialog';
 import { HardwareWorkbenchView } from './components/workbench/HardwareWorkbenchView';
 import { NilmLabView } from './components/nilm/NilmLabView';
 import { InteractiveSchematicView } from './components/circuit/InteractiveSchematicView';
@@ -123,12 +127,13 @@ function getLiveStory(t: TelemetryPacket): {
   };
 }
 
-const TAB_IDS: StudioTab[] = ['twin3d', 'device', 'workbench', 'nilm', 'circuit', 'benchmarks'];
+const TAB_IDS: StudioTab[] = ['twin3d', 'device', 'usage', 'workbench', 'nilm', 'circuit', 'benchmarks'];
 
 // Tab disimpan di alamat (mis. /#device) supaya tetap sama setelah halaman di-refresh.
 function tabFromHash(): StudioTab {
   const id = window.location.hash.slice(1);
-  return TAB_IDS.find((t) => t === id) ?? 'twin3d';
+  // Di HP langsung ke alat asli, karena simulasi 3D butuh layar lebar.
+  return TAB_IDS.find((t) => t === id) ?? (window.innerWidth < 768 ? 'device' : 'twin3d');
 }
 
 export function App() {
@@ -172,6 +177,7 @@ export function App() {
   const tabs: Array<{ id: StudioTab; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'twin3d', label: 'Simulasi 3D', Icon: Box },
     { id: 'device', label: 'Alat Real', Icon: Wifi },
+    { id: 'usage', label: 'Pemakaian', Icon: ChartColumn },
     { id: 'workbench', label: 'Enclosure & ESP32', Icon: CircuitBoard },
     { id: 'nilm', label: 'Cara Kerja AI', Icon: Waves },
     { id: 'circuit', label: 'Skematik CAD', Icon: Cpu },
@@ -246,10 +252,10 @@ export function App() {
     : [];
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+    <div className="h-dvh w-full flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)' }}>
       {/* FLAGSHIP 58px HEADER */}
       <header
-        className="h-[58px] shrink-0 px-5 flex items-center justify-between gap-4"
+        className="lg:h-[58px] shrink-0 px-4 lg:px-5 pt-2.5 lg:pt-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 gap-y-2"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderBottom: '1px solid var(--border-hairline)',
@@ -273,7 +279,11 @@ export function App() {
         </div>
 
         {/* Clean Segmented Tabs with Icons */}
-        <nav className="flex items-center p-1 rounded-xl gap-0.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+        <nav
+          aria-label="Halaman"
+          className="order-last lg:order-none w-[calc(100%+2rem)] lg:w-auto -mx-4 lg:mx-0 px-4 lg:px-1 flex items-center py-1 lg:rounded-xl gap-0.5 overflow-x-auto no-scrollbar"
+          style={{ backgroundColor: 'var(--bg-subtle)' }}
+        >
           {tabs.map(({ id, label, Icon }) => {
             const active = tab === id;
             return (
@@ -283,7 +293,8 @@ export function App() {
                 onClick={() => {
                   window.location.hash = id;
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all border-0"
+                aria-current={active ? 'page' : undefined}
+                className="shrink-0 whitespace-nowrap px-3 py-2 lg:py-1.5 rounded-lg text-[13px] lg:text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all border-0"
                 style={{
                   backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
                   color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
@@ -291,7 +302,7 @@ export function App() {
                 }}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{label}</span>
+                <span>{label}</span>
                 {id === 'device' && (
                   <span
                     role="img"
@@ -307,7 +318,7 @@ export function App() {
 
         {/* Right Live Watt Pill + Theme Toggle */}
         <div className="flex items-center gap-2.5">
-          {telemetry && tab !== 'device' && (
+          {telemetry && tab !== 'device' && tab !== 'usage' && (
             <div
               title="Daya simulasi"
               className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono-tech text-xs font-bold"
@@ -322,11 +333,13 @@ export function App() {
               <span>{telemetry.electrical.p_watts.toFixed(0)} W</span>
             </div>
           )}
+          <NotifyDialog />
           <button
             type="button"
+            aria-label={theme === 'daylight' ? 'Ganti ke mode gelap' : 'Ganti ke mode terang'}
             onClick={() => setTheme((prev) => (prev === 'daylight' ? 'slate' : 'daylight'))}
             title="Ganti Mode Terang / Proyektor Gelap"
-            className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-subtle)',
               border: '1px solid var(--border-hairline)',
@@ -342,6 +355,8 @@ export function App() {
       <main className="flex-1 min-h-0 relative">
         {tab === 'device' ? (
           <DeviceView snapshot={device.snapshot} backend={device.backend} theme={theme} />
+        ) : tab === 'usage' ? (
+          <UsageView simulatedMeter={device.snapshot?.data?.meter_source !== 'pzem'} />
         ) : !telemetry ? (
           <div className="h-full flex items-center justify-center text-sm" style={{ color: 'var(--ink-muted)' }}>
             Menghubungkan ke mesin simulasi NiloGuard...
@@ -524,6 +539,7 @@ export function App() {
           />
         )}
       </main>
+      <PinDialog />
     </div>
   );
 }

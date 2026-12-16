@@ -118,7 +118,16 @@ const Code: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </code>
 );
 
-const ConnectSteps: React.FC<{ url: string }> = ({ url }) => (
+const ConnectSteps: React.FC<{ url: string; isPublic?: boolean }> = ({ url, isPublic }) =>
+  isPublic ? (
+    <ol className="list-decimal pl-5 mt-3 mb-0 space-y-2.5">
+      <li>ESP32 menyala dan kabel dayanya terpasang.</li>
+      <li>
+        OLED menampilkan <b>Web ok</b>. Kalau <b>WiFi --</b>, dekatkan ke WiFi 2,4 GHz yang ada di setelannya.
+      </li>
+      <li>WiFi itu punya internet.</li>
+    </ol>
+  ) : (
   <ol className="list-decimal pl-5 mt-3 mb-0 space-y-2.5">
     <li>
       ESP32 menyala dan OLED menampilkan <b>WiFi ok</b>.
@@ -134,7 +143,7 @@ const ConnectSteps: React.FC<{ url: string }> = ({ url }) => (
       Backend dijalankan dengan <b>--host 0.0.0.0</b>.
     </li>
   </ol>
-);
+  );
 
 const StatCard: React.FC<{
   label: string;
@@ -264,8 +273,8 @@ export const DeviceView: React.FC<DeviceViewProps> = ({ snapshot, backend, theme
   if (!data || !scene) {
     return (
       <Notice Icon={WifiOff} title="ESP32 belum tersambung">
-        Belum ada data dari alat sejak backend dijalankan. Halaman ini terisi sendiri begitu ESP32 mengirim data. Periksa:
-        <ConnectSteps url={snapshot.expected_url} />
+        Belum ada data dari alat sejak server dijalankan. Halaman ini terisi sendiri begitu ESP32 mengirim data. Periksa:
+        <ConnectSteps url={snapshot.expected_url} isPublic={snapshot.public} />
       </Notice>
     );
   }
@@ -339,7 +348,7 @@ export const DeviceView: React.FC<DeviceViewProps> = ({ snapshot, backend, theme
 
         <StatusStrip d={d} />
 
-        <div className="relative flex-1 min-h-[380px]">
+        <div className="room-view relative flex-1 min-h-[300px] lg:min-h-[380px]">
           <RoomScene telemetry={scene} theme={theme} cameraPreset={camera} showLabels={false} onToggleAppliance={noop} />
           {!connected && (
             <div
@@ -351,7 +360,7 @@ export const DeviceView: React.FC<DeviceViewProps> = ({ snapshot, backend, theme
                   <WifiOff className="w-4 h-4" /> ESP32 terputus
                 </h2>
                 <p className="m-0 mt-1.5">Yang tampil adalah kondisi terakhir, bukan kondisi sekarang. Periksa:</p>
-                <ConnectSteps url={snapshot.expected_url} />
+                <ConnectSteps url={snapshot.expected_url} isPublic={snapshot.public} />
               </div>
             </div>
           )}
@@ -389,11 +398,11 @@ export const DeviceView: React.FC<DeviceViewProps> = ({ snapshot, backend, theme
       </div>
 
       <aside
-        aria-label="AI, di laptop"
+        aria-label="AI"
         className="order-3 lg:h-full lg:overflow-y-auto p-3.5 space-y-2.5"
         style={{ borderLeft: '1px solid var(--border-hairline)' }}
       >
-        <LayerHeader layer="AI" title="Berjalan di laptop" detail="Mengenali alat dan mengecek hasil perintah" />
+        <LayerHeader layer="AI" title={snapshot.public ? 'Berjalan di server' : 'Berjalan di laptop'} detail="Mengenali alat dan mengecek hasil perintah" />
         <AiPanel snapshot={snapshot} d={d} />
       </aside>
     </div>

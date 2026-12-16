@@ -5,14 +5,18 @@ from __future__ import annotations
 import socket
 import time
 from collections import deque
-from typing import Any, Callable, Deque, Dict, Literal, Optional
+from typing import Any, Callable, Deque, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict
 
-from .device_ai import DeviceAI
+from .device_ai import AC_ID, DeviceAI
+from .history import OTHER_ID, SAVED_ID, TOTAL_ID, History
+from .notify import Notice
 
 # Node mengirim data tiap 1 sampai 2 detik. Lewat dari batas ini dianggap terputus.
 OFFLINE_AFTER_S = 8.0
+OFFLINE_NOTICE_S = 60.0  # putus sebentar tidak perlu dikabarkan ke HP
+MAX_GAP_S = OFFLINE_AFTER_S  # jeda lebih lama dari ini tidak dihitung sebagai pemakaian
 MAX_EVENTS = 50
 PLN_TARIFF_IDR_PER_KWH = 1444.70
 SAVING_STATES = ("LEPAS ZONA", "CEK IR", "HEMAT", "IR GAGAL")
@@ -78,8 +82,19 @@ def lan_ip() -> Optional[str]:
 
 
 class DeviceStore:
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(
+        self,
+        clock: Callable[[], float] = time.monotonic,
+        history: Optional[History] = None,
+        on_notice: Optional[Callable[[Notice], None]] = None,
+        public_url: str = "",
+    ) -> None:
         self._clock = clock
+        self._history = history
+        self._on_notice = on_notice
+        self._public_url = public_url.rstrip("/")
+        self._offline_notified = False
+        self._anomaly_notified = False
         self._data: Optional[Dict[str, Any]] = None
         self._ip: Optional[str] = None
         self._last_at: Optional[float] = None
@@ -115,14 +130,74 @@ class DeviceStore:
     def _ai_verdict(self) -> Optional[Dict[str, Any]]:
         return self.ai.verdict() if self._ai_usable() else None
 
-    def _track_savings(self, new: Dict[str, Any], seconds: float) -> None:
+    def _track_savings(self, new: Dict[str, Any], seconds: float) -> float:
+        """Daya yang sedang dihemat (W), dibanding sebelum ruangan dikosongkan."""
         power = new.get("p_watts")
         if power is None:
-            return
+            return 0.0
         if new["fsm_state"] not in SAVING_STATES:
             self._before_save_w = power
-        elif self._before_save_w is not None:
-            self._saved_wh += max(0.0, self._before_save_w - power) * seconds / 3600.0
+            return 0.0
+        saved = max(0.0, (self._before_save_w or power) - power)
+        self._saved_wh += saved * seconds / 3600.0
+        return saved
+
+    def _watts_by_appliance(self, power: float) -> Dict[str, float]:
+        """Bagi daya total ke alat yang menurut AI menyala, sehingga jumlahnya tetap sama."""
+        ai = self.ai.snapshot() if self._ai_usable() else None
+        on = {a["id"]: float(a["watts"]) for a in ai["appliances"] if a["on"]} if ai else {}
+        rated = sum(on.values())
+        if not rated:
+            return {OTHER_ID: power}
+        if ai and ai["anomaly"]["detected"] and AC_ID in on and power > rated:
+            return {**on, AC_ID: on[AC_ID] + power - rated}  # kelebihan daya milik AC yang boros
+        return {key: w * power / rated for key, w in on.items()}
+
+    def _record_usage(self, new: Dict[str, Any], seconds: float, saved_w: float) -> None:
+        power = new.get("p_watts")
+        if self._history is None or power is None or seconds <= 0:
+            return
+        watts = {TOTAL_ID: power, **self._watts_by_appliance(power)}
+        if saved_w > 0:
+            watts[SAVED_ID] = saved_w
+        self._history.record(seconds, watts)
+
+    def _notify(self, **kwargs: Any) -> None:
+        if self._on_notice:
+            self._on_notice(Notice(**kwargs))
+
+    def _notify_changes(self, old: Dict[str, Any], new: Dict[str, Any]) -> None:
+        before, after = old.get("loads"), new.get("loads")
+        if before and after:
+            names = {a.id: a.short_name for a in self.ai.apps}
+            changes: List[tuple[str, str, bool]] = [
+                (key, names[key], on) for key, on in after.items() if key in names and key in before and before[key] != on
+            ]
+            if changes:
+                reason = None
+                if new["fsm_state"] in SAVING_STATES and not any(on for _, _, on in changes):
+                    reason = "kosong"
+                elif old.get("zones_on") is False and new["zones_on"]:
+                    reason = "kembali"
+                self._notify(changes=changes, reason=reason, watts=new.get("p_watts"))
+        if new["fsm_state"] == "IR GAGAL" and old.get("fsm_state") != "IR GAGAL":
+            self._notify(problem=("AC tidak mau mati", "Perintah OFF sudah dikirim ulang. Cek AC di ruangan."))
+
+    def _notify_anomaly(self) -> None:
+        verdict = self._ai_verdict()
+        detected = bool(verdict and verdict["anomaly"])
+        if detected and not self._anomaly_notified:
+            self._notify(problem=("Pemakaian listrik tidak wajar", "Daya lebih tinggi dari pola normal. Periksa AC."))
+        self._anomaly_notified = detected
+
+    def tick(self) -> None:
+        """Dipanggil berkala supaya alat yang putus tetap ketahuan walau tidak ada yang membuka web."""
+        self._refresh_online()
+        if self._last_at is None or self._online or self._offline_notified:
+            return
+        if self._clock() - self._last_at >= OFFLINE_NOTICE_S:
+            self._offline_notified = True
+            self._notify(problem=("Alat terputus", "ESP32 berhenti mengirim data. Cek listrik dan WiFi-nya."))
 
     def _log(self, level: str, text: str) -> None:
         self._event_id += 1
@@ -141,7 +216,7 @@ class DeviceStore:
         old = self._data or {}
 
         if not self._online:
-            self._log("success", f"ESP32 tersambung dari {ip or 'alamat tidak diketahui'}")
+            self._log("success", "ESP32 tersambung" if self._public_url or not ip else f"ESP32 tersambung dari {ip}")
             self._commands.clear()
             self.ai.reset()
         elif new["uptime_s"] is not None and old.get("uptime_s") is not None and new["uptime_s"] < old["uptime_s"]:
@@ -165,8 +240,9 @@ class DeviceStore:
             self._log("danger" if new["fsm_state"] == "IR GAGAL" else "info", f"Status: {new['fsm_state']}")
 
         now = self._clock()
-        if self._online and self._last_at is not None:
-            self._track_savings(new, now - self._last_at)
+        was_online = self._online
+        seconds = now - self._last_at if was_online and self._last_at is not None else 0.0
+        saved_w = self._track_savings(new, seconds) if was_online else 0.0
         self._command_id = max(self._command_id, req.last_cmd or 0)  # backend baru dijalankan ulang
         self._data = new
         self._ip = ip
@@ -174,17 +250,25 @@ class DeviceStore:
         self._online = True
         if self._ai_usable() and None not in (req.v_rms, req.i_rms, req.p_watts):
             self.ai.observe(req.v_rms, req.i_rms, req.p_watts, req.fsm_state)
+        self._record_usage(new, min(seconds, MAX_GAP_S), saved_w)
+        if was_online:
+            self._notify_changes(old, new)
+            self._notify_anomaly()
+        elif self._offline_notified:
+            self._offline_notified = False
+            self._notify(problem=("Alat tersambung lagi", "Data dari ESP32 sudah masuk."))
 
     def snapshot(self, port: int = 8000) -> Dict[str, Any]:
         self._refresh_online()
-        host = lan_ip()
+        base = self._public_url or f"http://{lan_ip() or 'IP-LAPTOP'}:{port}"
         return {
             "connected": self._online,
             "ever_connected": self._data is not None,
             "seconds_since": None if self._last_at is None else round(self._clock() - self._last_at, 1),
             "offline_after_s": OFFLINE_AFTER_S,
-            "ip": self._ip,
-            "expected_url": f"http://{host or 'IP-LAPTOP'}:{port}/api/device/sync",
+            "ip": None if self._public_url else self._ip,  # web publik: jangan tampilkan IP rumah
+            "public": bool(self._public_url),
+            "expected_url": f"{base}/api/device/sync",
             "data": self._data,
             "events": list(self._events),
             "ai": self.ai.snapshot() if self._ai_usable() else None,

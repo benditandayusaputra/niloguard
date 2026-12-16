@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import time
 from contextlib import asynccontextmanager
-from typing import Any, Dict, Set
+from typing import Annotated, Any, Dict, Optional, Set
 
-from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
+from .access import Access
 from .benchmarks import run_24h_building_benchmark
 from .controller import NiloGuardSimulation
 from .device import (
@@ -18,6 +21,8 @@ from .device import (
     DeviceSyncRequest,
     is_physical_node_payload,
 )
+from .history import MAX_SPAN_S, History
+from .notify import Notifier, SubscribeRequest, UnsubscribeRequest
 from .schemas import (
     CalibrationStartRequest,
     DemoPresetRequest,
@@ -51,7 +56,15 @@ class ConnectionManager:
 
 sim = NiloGuardSimulation(tick_dt=0.25)
 manager = ConnectionManager()
-device = DeviceStore()
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "")
+history = History(os.environ.get("DATA_DIR"))
+notifier = Notifier(history, contact=PUBLIC_URL or "mailto:niloguard@localhost")
+access = Access(
+    device_key=os.environ.get("DEVICE_KEY", ""),
+    pin=os.environ.get("CONTROL_PIN", ""),
+    secret=history.setting("token_secret", lambda: os.urandom(32).hex()),
+)
+device = DeviceStore(history=history, on_notice=notifier.publish, public_url=PUBLIC_URL)
 latest_packet_json: str = sim.step().model_dump_json()
 
 
@@ -68,17 +81,21 @@ async def _simulation_loop() -> None:
         await asyncio.sleep(sim.tick_dt)
 
 
+async def _device_watch() -> None:
+    while True:
+        await asyncio.sleep(2)
+        device.tick()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    task = asyncio.create_task(_simulation_loop())
+    tasks = [asyncio.create_task(_simulation_loop()), asyncio.create_task(_device_watch())]
     try:
         yield
     finally:
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 app = FastAPI(
@@ -169,14 +186,70 @@ def start_calibration(req: CalibrationStartRequest) -> Dict[str, Any]:
     return {"ok": True, "device_name": req.name, "duration_seconds": req.duration_seconds}
 
 
-@app.post("/api/device/sync")
+def require_device(request: Request) -> None:
+    if not access.device_ok(request.headers.get("x-device-key")):
+        raise HTTPException(status_code=401, detail="Kunci alat salah")
+
+
+def require_control(x_control_token: Annotated[Optional[str], Header()] = None) -> None:
+    if not access.token_ok(x_control_token):
+        raise HTTPException(status_code=401, detail="Masukkan PIN dulu")
+
+
+class PinRequest(BaseModel):
+    pin: str = Field(max_length=32)
+
+
+@app.post("/api/auth/pin")
+def login(req: PinRequest, request: Request) -> Dict[str, Any]:
+    ip = request.client.host if request.client else "?"
+    if not access.pin_required:
+        return {"ok": True, "token": ""}
+    if access.locked(ip):
+        raise HTTPException(status_code=429, detail="Terlalu banyak percobaan, tunggu 5 menit")
+    token = access.login(req.pin, ip)
+    if token is None:
+        raise HTTPException(status_code=401, detail="PIN salah")
+    return {"ok": True, "token": token}
+
+
+@app.get("/api/usage")
+def get_usage(start: Annotated[float, Query(ge=0)], end: Annotated[float, Query(ge=0)]) -> Dict[str, Any]:
+    """Pemakaian per alat (Wh) dalam satu rentang waktu, dalam detik Unix."""
+    end = min(end, time.time())
+    if not 0 < end - start <= MAX_SPAN_S:
+        raise HTTPException(status_code=422, detail="Rentang waktu tidak valid")
+    return history.query(start, end, [a.id for a in device.ai.apps])
+
+
+@app.get("/api/push/key")
+def push_key() -> Dict[str, str]:
+    return {"key": notifier.public_key}
+
+
+@app.post("/api/push/subscribe")
+def push_subscribe(req: SubscribeRequest, test: bool = False) -> Dict[str, Any]:
+    if not notifier.subscribe(req):
+        raise HTTPException(status_code=503, detail="Jumlah penerima notifikasi sudah penuh")
+    if test:
+        notifier.send_test(req.subscription)
+    return {"ok": True}
+
+
+@app.post("/api/push/unsubscribe")
+def push_unsubscribe(req: UnsubscribeRequest) -> Dict[str, Any]:
+    history.delete_sub(req.endpoint)
+    return {"ok": True}
+
+
+@app.post("/api/device/sync", dependencies=[Depends(require_device)])
 def device_sync(req: DeviceSyncRequest, request: Request) -> Dict[str, Any]:
     """Data from the physical ESP32 node. Never touches the web simulation."""
     device.update(req, request.client.host if request.client else None)
     return device.reply(req.last_cmd)
 
 
-@app.post("/api/device/command")
+@app.post("/api/device/command", dependencies=[Depends(require_control)])
 def device_command(req: DeviceCommandRequest) -> Dict[str, Any]:
     """Perintah dari dashboard ke alat fisik: nyalakan atau matikan satu beban."""
     if not device.send_command(req.key, req.on):
@@ -194,6 +267,7 @@ def wokwi_sync(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
     """Optional bridge endpoint allowing Wokwi ESP32 sketch to mirror states into the Digital Twin."""
     # Firmware fisik versi lama masih mengirim ke sini. Alihkan supaya tidak mengubah simulasi.
     if is_physical_node_payload(payload):
+        require_device(request)
         try:
             req = DeviceSyncRequest.model_validate(payload)
         except ValidationError as exc:

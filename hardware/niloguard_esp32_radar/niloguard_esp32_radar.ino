@@ -15,7 +15,11 @@
  *   AI (laptop)  : mengenali alat dari daya total, mengecek apakah AC benar mati
  * ESP32 memakai jawaban AI. Kalau laptop tidak menjawab, ESP32 memakai aturan lokal.
  *
+ * Data dikirim ke web di internet (CLOUD_URL). Kalau internet putus, otomatis pindah ke
+ * backend di laptop, lalu kembali ke web saat internet pulih.
+ *
  * Setelan WiFi ada di tab config_wifi.h. Rangkaian ada di README.md.
+ * build_opt.h mematikan pengenal merek remote yang tidak dipakai, supaya kode muat di flash.
  *
  * Board   : ESP32 DevKit V1 (ESP32-WROOM-32)
  * Library : ld2410 0.2.2 (ncmreynolds), IRremoteESP8266, Adafruit SSD1306,
@@ -46,6 +50,7 @@
 #include <algorithm>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <NetworkClientSecure.h>
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <Wire.h>
@@ -100,7 +105,8 @@ constexpr uint32_t PRESENCE_HOLD_MS = 2000;  // angka jarak suka melompat, jadi 
 constexpr uint32_t PIR_WARMUP_MS  = 30000;   // PIR belum stabil selama ini setelah dinyalakan
 constexpr uint32_t POLL_MS        = 200;
 constexpr uint32_t SYNC_MS        = 1000;
-constexpr uint32_t SYNC_RETRY_MS  = 5000;    // jeda kalau backend tidak menjawab
+constexpr uint32_t SYNC_RETRY_MS  = 5000;    // jeda kalau backend di laptop tidak menjawab
+constexpr uint32_t CLOUD_RETRY_MS = 10000;   // jeda sebelum mencoba web lagi setelah gagal
 constexpr uint32_t AI_STALE_MS    = 4000;    // jawaban AI lebih lama dari ini tidak dipakai
 constexpr uint16_t IR_BUF_LEN     = 1024;    // cukup untuk frame remote AC terpanjang
 
@@ -140,7 +146,14 @@ struct Presence {
   uint16_t distanceCm;  // 0 kalau tidak ada orang
 };
 
-// Jawaban AI dari laptop atas pembacaan meter pada waktu readAt.
+// Kotak surat antara loop kontrol dan pengiriman data.
+struct Mail {
+  String body;
+  uint32_t at = 0;  // waktu pembacaan meter
+  bool ready = false;
+};
+
+// Jawaban AI atas pembacaan meter pada waktu readAt.
 struct AiReply {
   bool valid;
   bool acOn;
@@ -151,6 +164,9 @@ struct AiReply {
 
 enum class Ac : uint8_t { Unknown, On, Off };
 
+enum class Via : uint8_t { None, Cloud, Laptop };
+
+volatile Via netVia  = Via::None;  // tujuan kiriman terakhir yang berhasil
 State    state       = State::Monitor;
 AiReply  ai          = {};
 uint32_t lastCmd     = 0;
@@ -719,7 +735,9 @@ void drawOled(const Reading &m, const Presence &r, uint32_t now) {
     uint32_t left = (GRACE_MS - min(GRACE_MS, now - vacantSince)) / 1000;
     oled.printf("Dimatikan dlm %lus", (unsigned long)left);
   } else {
-    oled.printf("IR %s  WiFi %s", irOffLen ? "siap" : "BELUM", WiFi.status() == WL_CONNECTED ? "ok" : "--");
+    oled.printf("IR %s  %s", irOffLen ? "siap" : "BELUM",
+              WiFi.status() != WL_CONNECTED ? "WiFi --" : netVia == Via::Cloud ? "Web ok"
+              : netVia == Via::Laptop ? "Laptop ok" : "Server --");
   }
 
   oled.setCursor(0, 55);
@@ -779,13 +797,123 @@ void handleReply(const String &body, uint32_t readAt) {
   }
 }
 
+// ---------- Pengiriman data, berjalan di core 0 ----------
+// HTTPS bisa memakan waktu beberapa detik saat sinyal buruk. Dipisah dari loop supaya
+// sensor, relay, dan tombol tidak ikut tertahan. Yang dibagi hanya kotak surat ini.
+Mail outbox, inbox;
+SemaphoreHandle_t mailLock;
+
+bool takeMail(Mail &box, Mail &to) {
+  xSemaphoreTake(mailLock, portMAX_DELAY);
+  bool got = box.ready;
+  if (got) {
+    to = box;
+    box.ready = false;
+  }
+  xSemaphoreGive(mailLock);
+  return got;
+}
+
+void putMail(Mail &box, const String &body, uint32_t at) {
+  xSemaphoreTake(mailLock, portMAX_DELAY);
+  box.body = body;
+  box.at = at;
+  box.ready = true;
+  xSemaphoreGive(mailLock);
+}
+
+int postCloud(const Mail &mail, String &reply) {
+  static NetworkClientSecure tls;
+  static HTTPClient http;  // dipakai ulang supaya tidak membuka sambungan HTTPS tiap detik
+  static bool first = true;
+  if (first) {
+    first = false;
+    tls.useBuiltinCACertBundle();  // memastikan yang dihubungi benar server kita
+    tls.setHandshakeTimeout(8);
+    http.setReuse(true);
+    http.setConnectTimeout(5000);
+    http.setTimeout(4000);
+  }
+  if (!http.begin(tls, String(CLOUD_URL) + "/api/device/sync")) return -100;
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-Device-Key", DEVICE_KEY);
+  int code = http.POST(mail.body);
+  if (code == 200) reply = http.getString();
+  http.end();
+  if (code != 200) tls.stop();
+  return code;
+}
+
+int postLaptop(const Mail &mail, String &reply) {
+  static String url;
+  if (url.isEmpty()) url = findBackend();
+  HTTPClient http;
+  http.setConnectTimeout(800);
+  http.setTimeout(800);
+  if (!http.begin(url)) return -100;
+  http.addHeader("Content-Type", "application/json");
+  int code = http.POST(mail.body);
+  if (code == 200) reply = http.getString();
+  http.end();
+  if (code != 200) url = "";  // laptop mungkin pindah IP, cari lagi di percobaan berikutnya
+  return code;
+}
+
+void netTask(void *) {
+  const bool hasCloud = strlen(CLOUD_URL) > 0;
+  bool useCloud = hasCloud;
+  uint8_t cloudFails = 0;
+  uint32_t cloudRetryAt = 0, laptopRetryAt = 0;
+  Mail mail;
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(20));
+    if (WiFi.status() != WL_CONNECTED) {
+      netVia = Via::None;
+      continue;
+    }
+    if (!takeMail(outbox, mail)) continue;
+
+    String reply;
+    uint32_t now = millis();
+    if (hasCloud && (useCloud || (int32_t)(now - cloudRetryAt) >= 0)) {
+      int code = postCloud(mail, reply);
+      if (code == 200) {
+        if (netVia != Via::Cloud) Serial.printf("[SYNC] terkirim ke %s\n", CLOUD_URL);
+        netVia = Via::Cloud;
+        useCloud = true;
+        cloudFails = 0;
+        putMail(inbox, reply, mail.at);
+        continue;
+      }
+      Serial.printf("[SYNC] web gagal, kode %d%s\n", code, code == 401 ? ", cek DEVICE_KEY" : "");
+      cloudRetryAt = millis() + CLOUD_RETRY_MS;
+      if (++cloudFails < 2) continue;  // sekali gagal belum tentu putus
+      useCloud = false;
+    }
+    if ((int32_t)(now - laptopRetryAt) < 0) continue;
+    int code = postLaptop(mail, reply);
+    if (code == 200) {
+      netVia = Via::Laptop;
+      putMail(inbox, reply, mail.at);
+    } else {
+      netVia = Via::None;
+      laptopRetryAt = millis() + SYNC_RETRY_MS;
+      Serial.printf("[SYNC] laptop gagal, kode %d\n", code);
+    }
+  }
+}
+
+void beginNet() {
+  mailLock = xSemaphoreCreateMutex();
+  xTaskCreatePinnedToCore(netTask, "net", 12288, nullptr, 1, nullptr, 0);
+}
+
 void syncBackend(const Reading &m, const Presence &r, uint32_t now) {
   static uint32_t lastSync = 0;
-  static uint32_t waitMs = SYNC_MS;
-  static String url;
-  if (now - lastSync < waitMs || WiFi.status() != WL_CONNECTED) return;
+  static Mail reply;
+  if (takeMail(inbox, reply)) handleReply(reply.body, reply.at);
+  if (now - lastSync < SYNC_MS || WiFi.status() != WL_CONNECTED) return;
   lastSync = now;
-  if (url.isEmpty()) url = findBackend();
 
   JsonDocument doc;
   if (r.sensorOk) {
@@ -819,20 +947,7 @@ void syncBackend(const Reading &m, const Presence &r, uint32_t now) {
   String body;
   serializeJson(doc, body);
 
-  // Timeout pendek supaya backend yang mati tidak menahan loop kontrol.
-  HTTPClient http;
-  http.setConnectTimeout(800);
-  http.setTimeout(800);
-  if (!http.begin(url)) return;
-  http.addHeader("Content-Type", "application/json");
-  int code = http.POST(body);
-  if (code == 200) handleReply(http.getString(), now);
-  http.end();
-  waitMs = code == 200 ? SYNC_MS : SYNC_RETRY_MS;
-  if (code != 200) {
-    Serial.printf("[SYNC] gagal, kode %d\n", code);
-    url = "";  // laptop mungkin pindah IP, cari lagi di percobaan berikutnya
-  }
+  putMail(outbox, body, now);
 }
 
 void setup() {
@@ -864,6 +979,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
+  beginNet();
 
   showMessage("NILOGUARD", "Booting...", irOffLen ? "Kode IR: ada" : "Kode IR: belum");
   enter(State::Monitor);

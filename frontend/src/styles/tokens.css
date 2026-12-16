@@ -26,6 +26,15 @@
   --accent-violet: #6B3FC4;
   --accent-violet-soft: #F1ECFC;
 
+  /* Warna tetap per alat di grafik, sudah dicek untuk buta warna */
+  --load-ac_split: #257de0;
+  --load-fridge: #f47230;
+  --load-led_lights: #00b894;
+  --load-workstation: #f2a600;
+  --load-dispenser: #ee7fac;
+  --load-exhaust_fan: #008a17;
+  --load-other: #A5A8AE;
+
   --shadow-card: 0 1px 2px rgba(20, 21, 24, 0.04), 0 6px 20px rgba(20, 21, 24, 0.04);
   --shadow-hud: 0 8px 30px rgba(20, 21, 24, 0.09), 0 1px 2px rgba(20, 21, 24, 0.06);
 
@@ -35,6 +44,7 @@
 }
 
 [data-theme='slate'] {
+  color-scheme: dark;
   --bg-canvas: #101216;
   --bg-surface: #171A20;
   --bg-surface-glass: rgba(23, 26, 32, 0.88);
@@ -57,6 +67,14 @@
   --accent-cobalt-soft: rgba(92, 149, 248, 0.16);
   --accent-violet: #AE92F7;
   --accent-violet-soft: rgba(174, 146, 247, 0.16);
+
+  --load-ac_split: #338ced;
+  --load-fridge: #e76624;
+  --load-led_lights: #00a888;
+  --load-workstation: #d28e05;
+  --load-dispenser: #e24d8b;
+  --load-exhaust_fan: #0aac23;
+  --load-other: #6C7482;
 
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
   --shadow-hud: 0 12px 34px rgba(0, 0, 0, 0.42);
@@ -98,6 +116,34 @@ body,
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-hud);
+}
+
+/* Di HP, geser ke atas atau bawah di atas ruangan 3D tetap menggulir halaman */
+@media (max-width: 1023px) {
+  .room-view canvas {
+    touch-action: pan-y !important;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+dialog.sheet {
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 1rem;
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-hud);
+}
+dialog.sheet::backdrop {
+  background-color: rgba(16, 18, 22, 0.45);
 }
 
 /* Tactile physical toggle switch */
