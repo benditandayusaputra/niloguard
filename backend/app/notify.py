@@ -62,6 +62,17 @@ class Notice:
     reason: Optional[Literal["kosong", "kembali"]] = None
     watts: Optional[float] = None
     problem: Optional[Tuple[str, str]] = None  # (judul, isi)
+    solved: bool = False  # kabar baik di topik masalah, misalnya alat tersambung lagi
+
+    @property
+    def topics(self) -> set[str]:
+        return {PROBLEM} if self.problem else {c[0] for c in self.changes}
+
+    @property
+    def tone(self) -> Literal["danger", "success", "info"]:
+        if self.problem:
+            return "success" if self.solved else "danger"
+        return "success" if self.reason == "kosong" else "info"
 
 
 def _names(items: Sequence[str]) -> str:

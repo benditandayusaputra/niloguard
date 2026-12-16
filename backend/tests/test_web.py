@@ -181,3 +181,33 @@ def test_public_mode_hides_home_ip():
     snap = store.snapshot()
     assert snap["ip"] is None and "203.0.113.9" not in str(snap)
     assert snap["expected_url"] == "https://contoh.id/api/device/sync"
+
+
+def test_web_notices_match_phone_notifications():
+    store, clock, sent = store_with()
+    store.update(payload(), None)
+    assert store.snapshot()["notices"] == []
+    clock.t += 1
+    store.update(payload(loads={**ALL_ON, "fridge": False}, p_watts=1010.0), None)
+    clock.t += 2
+    first = store.snapshot()["notices"][0]
+    assert first["title"] == render(sent[0], {"fridge"})["title"] == "Kulkas Lab mati"
+    assert (first["topics"], first["tone"], first["age_s"]) == (["fridge"], "info", 2.0)
+    clock.t += 60
+    store.tick()
+    clock.t += 1
+    store.update(payload(), None)
+    lost, back = store.snapshot()["notices"][-2:]
+    assert (lost["title"], lost["tone"]) == ("Alat terputus", "danger")
+    assert (back["title"], back["tone"]) == ("Alat tersambung lagi", "success")
+    assert first["id"] < lost["id"] < back["id"]
+
+
+def test_stale_power_is_not_mentioned():
+    store, clock, notices = store_with()
+    store.update(payload(), None)
+    clock.t += 1
+    off = {**ALL_ON, "led_lights": False, "workstation": False}
+    store.update(payload(fsm_state="LEPAS ZONA", zones_on=False, loads=off), None)  # daya masih angka lama
+    assert notices[0].watts is None
+    assert store.snapshot()["notices"][0]["body"] == "Dimatikan otomatis, ruangan kosong."

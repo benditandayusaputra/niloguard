@@ -18,7 +18,7 @@ export type PushState = 'loading' | 'unsupported' | 'install' | 'denied' | 'off'
 const TOPICS_KEY = 'niloguard.topics';
 const ALL = TOPICS.map((t) => t.id);
 
-function loadTopics(): TopicId[] {
+export function loadTopics(): TopicId[] {
   try {
     const saved = JSON.parse(localStorage.getItem(TOPICS_KEY) ?? 'null') as unknown;
     if (Array.isArray(saved)) return ALL.filter((id) => saved.includes(id));

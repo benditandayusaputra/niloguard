@@ -35,6 +35,16 @@ export interface DeviceEvent {
   text: string;
 }
 
+export interface DeviceNotice {
+  id: number;
+  title: string;
+  body: string;
+  tag: string;
+  tone: 'info' | 'success' | 'danger';
+  topics: string[];
+  age_s: number;
+}
+
 export type CommandKey =
   | 'ac_split'
   | 'fridge'
@@ -62,6 +72,7 @@ export interface DeviceSnapshot {
   expected_url: string;
   data: DeviceData | null;
   events: DeviceEvent[];
+  notices?: DeviceNotice[];
   ai?: DeviceAi | null;
   public?: boolean;
   saved_wh?: number;

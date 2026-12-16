@@ -146,6 +146,21 @@ dialog.sheet::backdrop {
   background-color: rgba(16, 18, 22, 0.45);
 }
 
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast-in {
+  animation: toastIn 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-in {
+    animation: none;
+  }
+}
+
 /* Tactile physical toggle switch */
 .toggle-track {
   position: relative;

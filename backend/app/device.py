@@ -11,13 +11,14 @@ from pydantic import BaseModel, ConfigDict
 
 from .device_ai import AC_ID, DeviceAI
 from .history import OTHER_ID, SAVED_ID, TOTAL_ID, History
-from .notify import Notice
+from .notify import Notice, render
 
 # Node mengirim data tiap 1 sampai 2 detik. Lewat dari batas ini dianggap terputus.
 OFFLINE_AFTER_S = 8.0
 OFFLINE_NOTICE_S = 60.0  # putus sebentar tidak perlu dikabarkan ke HP
 MAX_GAP_S = OFFLINE_AFTER_S  # jeda lebih lama dari ini tidak dihitung sebagai pemakaian
 MAX_EVENTS = 50
+MAX_NOTICES = 10
 PLN_TARIFF_IDR_PER_KWH = 1444.70
 SAVING_STATES = ("LEPAS ZONA", "CEK IR", "HEMAT", "IR GAGAL")
 
@@ -94,6 +95,9 @@ class DeviceStore:
         self._history = history
         self._on_notice = on_notice
         self._public_url = public_url.rstrip("/")
+        self._notices: Deque[Dict[str, Any]] = deque(maxlen=MAX_NOTICES)
+        # Dimulai dari jam server supaya id tetap naik walau backend dijalankan ulang.
+        self._notice_id = int(time.time())
         self._offline_notified = False
         self._anomaly_notified = False
         self._data: Optional[Dict[str, Any]] = None
@@ -164,8 +168,15 @@ class DeviceStore:
         self._history.record(seconds, watts)
 
     def _notify(self, **kwargs: Any) -> None:
+        notice = Notice(**kwargs)
+        message = render(notice, notice.topics)
+        if message:
+            self._notice_id += 1
+            self._notices.append(
+                {**message, "id": self._notice_id, "tone": notice.tone, "topics": sorted(notice.topics), "at": self._clock()}
+            )
         if self._on_notice:
-            self._on_notice(Notice(**kwargs))
+            self._on_notice(notice)
 
     def _notify_changes(self, old: Dict[str, Any], new: Dict[str, Any]) -> None:
         before, after = old.get("loads"), new.get("loads")
@@ -180,9 +191,19 @@ class DeviceStore:
                     reason = "kosong"
                 elif old.get("zones_on") is False and new["zones_on"]:
                     reason = "kembali"
-                self._notify(changes=changes, reason=reason, watts=new.get("p_watts"))
+                watts = new.get("p_watts") if self._power_followed(old, new, changes) else None
+                self._notify(changes=changes, reason=reason, watts=watts)
         if new["fsm_state"] == "IR GAGAL" and old.get("fsm_state") != "IR GAGAL":
             self._notify(problem=("AC tidak mau mati", "Perintah OFF sudah dikirim ulang. Cek AC di ruangan."))
+
+    def _power_followed(self, old: Dict[str, Any], new: Dict[str, Any], changes: List[tuple[str, str, bool]]) -> bool:
+        """ESP32 membaca daya sebelum relay bergerak, jadi data pertama bisa masih berisi daya lama."""
+        before, after = old.get("p_watts"), new.get("p_watts")
+        if before is None or after is None:
+            return False
+        rated = {a.id: a.rated_power_w for a in self.ai.apps}
+        expected = sum(rated[key] if on else -rated[key] for key, _, on in changes)
+        return abs((after - before) - expected) <= 0.5 * abs(expected)
 
     def _notify_anomaly(self) -> None:
         verdict = self._ai_verdict()
@@ -257,7 +278,7 @@ class DeviceStore:
             self._notify_anomaly()
         elif self._offline_notified:
             self._offline_notified = False
-            self._notify(problem=("Alat tersambung lagi", "Data dari ESP32 sudah masuk."))
+            self._notify(problem=("Alat tersambung lagi", "Data dari ESP32 sudah masuk."), solved=True)
 
     def snapshot(self, port: int = 8000) -> Dict[str, Any]:
         self._refresh_online()
@@ -272,6 +293,10 @@ class DeviceStore:
             "expected_url": f"{base}/api/device/sync",
             "data": self._data,
             "events": list(self._events),
+            # Untuk pemberitahuan di dalam web. Isinya sama dengan notifikasi HP.
+            "notices": [
+                {**{k: v for k, v in n.items() if k != "at"}, "age_s": round(self._clock() - n["at"], 1)} for n in self._notices
+            ],
             "ai": self.ai.snapshot() if self._ai_usable() else None,
             "saved_wh": round(self._saved_wh, 2),
             "saved_idr": round(self._saved_wh / 1000.0 * PLN_TARIFF_IDR_PER_KWH, 2),

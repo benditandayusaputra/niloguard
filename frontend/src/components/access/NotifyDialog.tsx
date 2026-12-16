@@ -47,6 +47,9 @@ export const NotifyDialog: React.FC = () => {
         <p className="text-sm leading-relaxed m-0 mt-1" style={{ color: 'var(--ink-secondary)' }}>
           {INFO[state]}
         </p>
+        <p className="text-sm leading-relaxed m-0 mt-2" style={{ color: 'var(--ink-secondary)' }}>
+          Selama web ini dibuka, pemberitahuan juga muncul langsung di layar.
+        </p>
         {choosable && (
           <fieldset className="border-0 p-0 m-0 mt-4">
             <legend className="text-sm font-semibold p-0 mb-1">Beri tahu tentang</legend>

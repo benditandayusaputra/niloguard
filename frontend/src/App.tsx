@@ -22,10 +22,12 @@ import {
 } from 'lucide-react';
 import { useSimulation } from './hooks/useSimulation';
 import { useDevice } from './hooks/useDevice';
+import { useNotices } from './hooks/useNotices';
 import type { CameraPreset, StudioTab, TelemetryPacket, ThemeMode } from './types/telemetry';
 import { RoomScene } from './components/twin3d/RoomScene';
 import { ControlDock } from './components/controls/ControlDock';
 import { DeviceView } from './components/device/DeviceView';
+import { NoticeToasts } from './components/device/NoticeToasts';
 import { UsageView } from './components/usage/UsageView';
 import { NotifyDialog } from './components/access/NotifyDialog';
 import { PinDialog } from './components/access/PinDialog';
@@ -150,6 +152,7 @@ export function App() {
     runBenchmarks,
   } = useSimulation();
   const device = useDevice();
+  const notices = useNotices(device.snapshot);
 
   const [tab, setTab] = useState<StudioTab>(tabFromHash);
   const [theme, setTheme] = useState<ThemeMode>('daylight');
@@ -540,6 +543,7 @@ export function App() {
         )}
       </main>
       <PinDialog />
+      <NoticeToasts notices={notices.shown} onClose={notices.dismiss} />
     </div>
   );
 }
